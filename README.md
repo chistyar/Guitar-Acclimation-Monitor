@@ -16,7 +16,7 @@ When a cold acoustic instrument comes inside from winter air (`~2.9 °C`) into a
 
 ## Ukulele Pilot Test Results (`ukulele_02_closed_cycle` + `ukulele_03_open_shock`, ~3.4 h)
 
-> **Important Scope Label:** All thermal curves and metrics below come from the **Ukulele Pilot Test** on a [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate African Sapele top/back/sides, Okoume neck, Walnut fretboard/bridge, inside its included padded gig bag; `boot_id = 12`, `12,099` 1 Hz samples across `~3.4 h` in `data/ukulele_01_partial.csv` and `948` samples across `~16 min` in `data/guitar_open_test_2026-12-21.csv`). A comparison test on a **full-size acoustic guitar** is planned next (see [Ukulele vs. Guitar](#ukulele-vs-guitar-next-test-placeholder)).
+> **Important Scope Label:** All thermal curves and metrics below come from the **Ukulele Pilot Tests** on a [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate African Sapele top/back/sides, Okoume neck, Walnut fretboard/bridge, inside its included padded gig bag), split into 3 clean CSV datasets: `data/ukulele_01_partial.csv` (`777` rows, `~26 min`), `data/ukulele_02_closed_cycle.csv` (`7,965` rows, `~2.2 h`), and `data/ukulele_03_open_shock.csv` (`4,134` rows, `~1.2 h`). A comparison test on a **full-size acoustic guitar** is planned next (see [Ukulele vs. Guitar](#ukulele-vs-guitar-next-test-placeholder)).
 
 ### Key Verified Findings (`analysis/metrics_summary.json`)
 
