@@ -124,8 +124,8 @@ def main():
     bus = smbus2.SMBus(1)
     th_vals, dh_vals = [], []
     xlsx_rows = [["Index", "Timestamp", "Elapsed_s", "Thermistor_C", "DHT11_C", "Diff_C", "Humidity_pct"]]
-    csv_path = OUT_DIR / "termistor_vs_dht11.csv"
-    xlsx_path = OUT_DIR / "termistor_vs_dht11.xlsx"
+    csv_path = OUT_DIR / "thermistor_vs_dht11.csv"
+    xlsx_path = OUT_DIR / "thermistor_vs_dht11.xlsx"
 
     print(f"{'№':>4} | {'Терм (°C)':>9} | {'DHT11 (°C)':>10} | {'Разница':>8} | {'Влажн.':>7}")
     print("-" * 52)

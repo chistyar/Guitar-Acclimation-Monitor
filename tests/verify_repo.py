@@ -96,18 +96,18 @@ def check_data_and_metrics():
     pilot_cols = ["test_id", "sample", "elapsed_s", "thermistor_c", "dht11_c", "diff_c", "humidity_pct"]
     cal_cols = ["Index", "Timestamp", "Elapsed_s", "Thermistor_C", "DHT11_C", "Diff_C", "Humidity_pct"]
 
-    partial_df = pd.read_csv(REPO_DIR / "data/ukulele_01_partial.csv")
+    partial_df = pd.read_csv(REPO_DIR / "data/ukulele_01_partial_cycle.csv")
     closed_df = pd.read_csv(REPO_DIR / "data/ukulele_02_closed_cycle.csv")
-    open_df = pd.read_csv(REPO_DIR / "data/ukulele_03_open_shock.csv")
-    cal_room = pd.read_csv(REPO_DIR / "Termistor vs DHT11 test/termistor_vs_dht11.csv")
-    cal_win = pd.read_csv(REPO_DIR / "Termistor vs DHT11 test/termistor_vs_dht11_windowsill.csv")
+    open_df = pd.read_csv(REPO_DIR / "data/ukulele_03_open_shock_cycle.csv")
+    cal_room = pd.read_csv(REPO_DIR / "Thermistor vs DHT11 test/thermistor_vs_dht11.csv")
+    cal_win = pd.read_csv(REPO_DIR / "Thermistor vs DHT11 test/thermistor_vs_dht11_windowsill.csv")
 
     assert list(partial_df.columns) == pilot_cols and len(partial_df) == 777
     assert list(closed_df.columns) == pilot_cols and len(closed_df) == 7965
     assert list(open_df.columns) == pilot_cols and len(open_df) == 4134
-    assert (partial_df["test_id"] == "ukulele_01_partial").all()
+    assert (partial_df["test_id"] == "ukulele_01_partial_cycle").all()
     assert (closed_df["test_id"] == "ukulele_02_closed_cycle").all()
-    assert (open_df["test_id"] == "ukulele_03_open_shock").all()
+    assert (open_df["test_id"] == "ukulele_03_open_shock_cycle").all()
     assert list(cal_room.columns) == cal_cols and len(cal_room) == 600
     assert list(cal_win.columns) == cal_cols and len(cal_win) == 600
 
@@ -123,9 +123,9 @@ def check_data_and_metrics():
     assert abs(float(partial_df["thermistor_c"].min()) - 12.80) <= 0.02
 
     summary = json.loads((REPO_DIR / "analysis/metrics_summary.json").read_text(encoding="utf-8"))
-    assert summary["datasets"]["ukulele_01_partial"]["rows"] == 777
+    assert summary["datasets"]["ukulele_01_partial_cycle"]["rows"] == 777
     assert summary["datasets"]["ukulele_02_closed_cycle"]["rows"] == 7965
-    assert summary["datasets"]["ukulele_03_open_shock"]["rows"] == 4134
+    assert summary["datasets"]["ukulele_03_open_shock_cycle"]["rows"] == 4134
     assert abs(summary["closed_case_cooling"]["min_body_c"] - 6.08) <= 0.02
     assert abs(summary["closed_case_warming"]["tau_min"] - 23.82) <= 0.1
     assert abs(summary["closed_case_warming"]["peak_rate_c_per_min"] - 0.57) <= 0.02
@@ -174,7 +174,7 @@ def check_code_and_v2_scope():
     py_files = [
         REPO_DIR / "dashboard/server.py",
         REPO_DIR / "analysis/analyze_and_plot.py",
-        REPO_DIR / "Termistor vs DHT11 test/compare.py",
+        REPO_DIR / "Thermistor vs DHT11 test/compare.py",
     ]
     with tempfile.TemporaryDirectory() as td:
         for pf in py_files:
@@ -203,12 +203,12 @@ def check_code_and_v2_scope():
 
 def check_docs_and_structure():
     cal_files = [
-        "Termistor vs DHT11 test/README.md",
-        "Termistor vs DHT11 test/compare.py",
-        "Termistor vs DHT11 test/termistor_vs_dht11.csv",
-        "Termistor vs DHT11 test/termistor_vs_dht11.xlsx",
-        "Termistor vs DHT11 test/termistor_vs_dht11_windowsill.csv",
-        "Termistor vs DHT11 test/termistor_vs_dht11_windowsill.xlsx",
+        "Thermistor vs DHT11 test/README.md",
+        "Thermistor vs DHT11 test/compare.py",
+        "Thermistor vs DHT11 test/thermistor_vs_dht11.csv",
+        "Thermistor vs DHT11 test/thermistor_vs_dht11.xlsx",
+        "Thermistor vs DHT11 test/thermistor_vs_dht11_windowsill.csv",
+        "Thermistor vs DHT11 test/thermistor_vs_dht11_windowsill.xlsx",
     ]
     for rel in cal_files:
         p = REPO_DIR / rel
@@ -229,7 +229,7 @@ def check_docs_and_structure():
         texts[rel] = p.read_text(encoding="utf-8").lower()
 
     data_readme = texts["data/README.md"]
-    for token in ("ukulele_01_partial", "ukulele_02_closed_cycle", "ukulele_03_open_shock"):
+    for token in ("ukulele_01_partial_cycle", "ukulele_02_closed_cycle", "ukulele_03_open_shock_cycle"):
         assert token in data_readme, f"data/README.md missing '{token}'"
 
     combined = "\n".join(texts.values())
@@ -240,7 +240,7 @@ def check_docs_and_structure():
         ("Reddit 1ymfx9d research", ("1ymfx9d", "reddit")),
         ("Devpost summary", ("devpost",)),
         ("remaining user checklist", ("checklist", "remaining")),
-        ("Termistor vs DHT11 test explanation", ("termistor vs dht11 test",)),
+        ("Thermistor vs DHT11 test explanation", ("thermistor vs dht11 test",)),
         ("hardware caveats", ("wifi_power_8_5dbm", "ws2812b", "deep sleep", "nitro")),
     ]
     for label, keywords in required_concepts:

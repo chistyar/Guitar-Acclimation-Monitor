@@ -1,7 +1,7 @@
 {
   "pilot_scope": "Ukulele Pilot Tests (Flight NUS350 DC Soprano Ukulele)",
   "datasets": {
-    "ukulele_01_partial": {
+    "ukulele_01_partial_cycle": {
       "rows": 777,
       "duration_min": 26.4,
       "min_dht11_c": 0.6,
@@ -11,7 +11,7 @@
       "rows": 7965,
       "duration_min": 133.0
     },
-    "ukulele_03_open_shock": {
+    "ukulele_03_open_shock_cycle": {
       "rows": 4134,
       "duration_min": 71.1
     }

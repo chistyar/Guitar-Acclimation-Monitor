@@ -1,7 +1,7 @@
 # Guitar Acclimation Monitor
 
 **Lab report & open-source DIY case indicator (`~$3-5` bare electronics).**  
-Replaces cold-weather waiting guesswork with direct wood temperature, thermal gradient, and anti-condesate safety.
+Replaces cold-weather waiting guesswork with direct wood temperature, thermal gradient, and anti-condensation safety.
 
 
 
@@ -14,7 +14,7 @@ Replaces cold-weather waiting guesswork with direct wood temperature, thermal gr
 | **[`APPARATUS.md`](docs/APPARATUS.md)** | Instruments, sensors, measured resistor values, and test conditions |
 | **[`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md)** | Exact pinouts, `~$3-5` BOM and breadboard diagrams |
 | **[`GuitarAcclimator.fzz`](assets/GuitarAcclimator.fzz)** | Editable Fritzing project file (both breadboard layouts) |
-| **[`Thermistor vs DHT11 test`](Termistor%20vs%20DHT11%20test/)** | Stage 1 calibration experiment (RPi 5 + `Thermistor with ADS7830` vs `DHT11`, CSV/XLSX) |
+| **[`Thermistor vs DHT11 test`](Thermistor%20vs%20DHT11%20test/)** | Stage 1 calibration experiment (RPi 5 + `Thermistor with ADS7830` vs `DHT11`, CSV/XLSX) |
 | **[`README.md`](data/README.md)** | Stage 2 cleaned datasets (`ukulele_01_partial_cycle`, `ukulele_02_closed_cycle`, `ukulele_03_open_shock_cycle`) |
 | **[`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)** | Reddit `r/AcousticGuitar` (7.8K views, 37 comments) vs. data |
 | **[`V2_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)** | Target offline deep-sleep v2 design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
@@ -41,7 +41,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 | **Wood Sensor** | `10k NTC` (`B = 3950`, `9,850 Ω` div.) | `10k NTC` (`GPIO4`, `9,850Ω` div.) | `10k NTC` (non-adhesive felt/silicone mount) |
 | **Air / RH Sensor** | `DHT11` | `DHT11` | `SHT30` / `SHT40` (I2C) |
 | **Indicator / Log** | CSV / XLSX | Onboard LED (`GPIO8`) + `LittleFS` + lab Wi-Fi | `3x WS2812B` LEDs (no Wi-Fi) |
-| **Instrument** | Bench air (room & windowsill) | [Flight NUS350 DC Soprano Ukulele](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) \n Full-size acoustic guitar (planned)| --- |
+| **Instrument** | Bench air (room & windowsill) | [Flight NUS350 DC Soprano Ukulele](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/)<br>Full-size acoustic guitar (planned) | --- |
 
 > **Full details, diagrams & Fritzing source:** [`APPARATUS.md`](docs/APPARATUS.md) · [`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md) · [`GuitarAcclimator.fzz`](assets/GuitarAcclimator.fzz)
 
@@ -49,42 +49,44 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 
 ## 3. Stage 1: Sensor Calibration (`Thermistor vs DHT11 test`)
 
-**Purpose:** Compare the difference in measurements of  an `10k NTC` thermistor and more a digital `DHT11` before using sensors in the prototype.
+**Purpose:** Compare the measurement difference between a `10k NTC` thermistor and a digital `DHT11` before using them in the prototype.
 
 | Test (`20 min`, `600` samples @ `2 s`) | NTC Avg | DHT11 Avg | Offset (NTC - DHT11) | Avg RH | DHT11 Valid |
 |---|---:|---:|---:|---:|---:|
 | **Room** | `23.54 °C` | `22.75 °C` | `+0.79 °C` | `43.47%` | `595 / 600` (`99.2%`) |
 | **Windowsill** | `19.80 °C` | `18.99 °C` | `+0.81 °C` | `50.06%` | `591 / 600` (`98.5%`) |
 
-> 'DHT11' may output errors due to a slow internal refresh cycle and fragile single-wire timing
+> `DHT11` may output errors due to a slow internal refresh cycle and fragile single-wire timing.
 
-**Result:** rewrite so it matches the purpose
+**Result:** Across a `~3.8 °C` temperature shift (room vs. windowsill), the `10k NTC` thermistor and `DHT11` maintained a steady **`~0.8 °C` offset** (`+0.79 °C` room, `+0.81 °C` windowsill). The `B = 3950` curve tracks consistently, while the `DHT11` shows `0.1 °C` step quantization and `0.8-1.5%` read errors.
 
 ![Fig. 1: Stage 1 Sensor Calibration](charts/05_thermistor_vs_dht11_calibration.png)  
-*Fig. 1. Stage 1 baseline (`Termistor vs DHT11 test/`): smooth NTC response vs. stepped DHT11 output and read errors.*
+*Fig. 1. Stage 1 baseline (`Thermistor vs DHT11 test/`): smooth NTC response vs. stepped DHT11 output and read errors.*
 
 ---
 
 ## 4. Stage 2: Ukulele Pilot Experiment (`data/`)
 
 **Instrument:** [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate African Sapele, arched back, included padded gig bag).  
-**Datasets (`1 Hz`):** `ukulele_01_partial.csv` (`777` rows, `~26 min`), `ukulele_02_closed_cycle.csv` (`7,965` rows, `~2.2 h`), `ukulele_03_open_shock.csv` (`4,134` rows, `~1.2 h`).
+**Datasets (`1 Hz`):** `ukulele_01_partial_cycle.csv` (`777` rows, `~26 min`), `ukulele_02_closed_cycle.csv` (`7,965` rows, `~2.2 h`), `ukulele_03_open_shock_cycle.csv` (`4,134` rows, `~1.2 h`).
 
-> **Note:** `ukulele_01_partial` is an incomplete initial run (not held long enough in cold or warm: air `0.6 °C`, body `12.80 °C`). Full metrics below come from `ukulele_02_closed_cycle` and `ukulele_03_open_shock`.
+> **Note:** `ukulele_01_partial_cycle` is an incomplete initial run (not held long enough in cold or warm: air `0.6 °C`, body `12.80 °C`). Full metrics below come from `ukulele_02_closed_cycle` and `ukulele_03_open_shock_cycle`.
 
 ### Summary of Experimental Phases
 
-| Phase | Dataset | Duration | Key Measurements | Finding |
-|---|---|---:|---|---|
-| **1. Closed Cooling** | `ukulele_02_closed_cycle` | `~59 min` | Air `2.9 °C`; body `22.80 -> 6.08 °C` (`τ = 20.00 min`) | Wood drops below room dew point (`7.82 °C`) in `< 1 h` |
-| **2. Closed Warming** | `ukulele_02_closed_cycle` | `~57 min` | `τ = 23.82 min`; peak `+0.57 °C/min`; `57.42 min` to `18.51 °C`; after `~9 min`, wood `8.90 °C` vs. air `19.17 °C` (`-10.28 °C` lag) | Padded case buffers gently; exterior air misleads |
-| **3. Inside Control** | `ukulele_03_open_shock` | `~54 min` | `DHT11` sealed inside: abs. humidity `3.59-3.73 g/m³`, RH `34.7% -> 67.0%`, min dew margin `+7.68 °C`, max wood lag `+6.34 °C` | Closed cold case traps dry air (**zero condensation**) |
-| **4. Open Shock** | `ukulele_03_open_shock` | `~12 min` | `τ = 3.49 min` (**`6.8×` faster**); peak body **`+4.95 °C/min`** (**`8.7×` harsher**); peak air **`+7.00 °C/min`**; RH **`67.5% -> 83.3%`** in `~90 s`; `6.12 min` to `18.5 °C` (**`9.4×` faster**) | Premature opening causes thermal shock & local moisture surge |
+| Phase | Duration | Body (`T`) | `τ` | Peak Rate | Air RH (Start -> End) | Peak RH | Finding |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **1. Closed Cooling** (`closed_cycle`) | `~59 min` | `22.8 -> 6.1 °C` | `20.0 min` | - | `36.8% -> 91.5%` | `91.5%` | Wood drops below `7.8 °C` dew point |
+| **2. Closed Warming** (`closed_cycle`) | `~57 min` | `6.1 -> 18.5 °C` | `23.8 min` | `+0.6 °C/min` | `91.5% -> 43.6%` | `91.6%` | Gentle buffer; `57 min` to `18.5 °C` |
+| **3. Inside Control** (`open_shock_cycle`) | `~54 min` | `19.4 -> 6.2 °C` | - | - | `41.9% -> 67.0%` | `67.0%` | Sealed cold case: zero condensation |
+| **4. Open Shock** (`open_shock_cycle`) | `~12 min` | `5.9 -> 21.1 °C` | **`3.5 min`** | **`+5.0 °C/min`** | `67.8% -> 41.6%` | **`83.3%`** | **`8.7×` harsher**; RH spikes at opening |
+
+> **Main comparison:** Opening early is **`6.8×` faster** (`τ: 23.8 -> 3.5 min`) and **`8.7×` harsher** (`+0.6 -> +5.0 °C/min`). Inside the sealed cold case, absolute humidity held steady at **`3.59-3.73 g/m³`** (zero condensation), whereas opening spiked local RH **`67.5% -> 83.3%`** in `~90 s`. Exact values are in [`analysis/metrics_summary.json`](analysis/metrics_summary.json).
 
 ### Experimental Figures
 
 ![Fig. 2: Full Combined Thermal Timeline](charts/01_pilot_full_timeline.png)  
-*Fig. 2. Combined `~3.4 h` timeline across all 4 phases (`ukulele_02_closed_cycle` + `ukulele_03_open_shock`).*
+*Fig. 2. Combined `~3.4 h` timeline across all 4 phases (`ukulele_02_closed_cycle` + `ukulele_03_open_shock_cycle`).*
 
 ![Fig. 3: Closed-Case Warming vs Open-Immediately Shock](charts/02_closed_warming_vs_open_shock.png)  
 *Fig. 3. Both warming runs started near `~6 °C`: closed case vs. opened immediately.*
@@ -161,7 +163,7 @@ python tests/verify_repo.py           # privacy, schema, metrics, assets & doc c
 ```text
 Guitar-Acclimation-Monitor/
 ├── README.md                          # Lab report overview & navigation
-├── Termistor vs DHT11 test/           # Stage 1 calibration experiment (RPi 5 + ADS7830)
+├── Thermistor vs DHT11 test/          # Stage 1 calibration experiment (RPi 5 + ADS7830)
 ├── assets/                            # Breadboard diagrams + GuitarAcclimator.fzz
 ├── data/                              # Stage 2 clean ukulele CSVs + schema
 ├── analysis/                          # analyze_and_plot.py, metrics_summary.json

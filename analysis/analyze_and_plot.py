@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_DIR / "data"
-CAL_DIR = REPO_DIR / "Termistor vs DHT11 test"
+CAL_DIR = REPO_DIR / "Thermistor vs DHT11 test"
 OUT_JSON = Path(__file__).resolve().parent / "metrics_summary.json"
 CHARTS_DIR = REPO_DIR / "charts"
 
@@ -155,7 +155,7 @@ def compute_metrics(partial_df, closed_df, open_df, cal_room_df, cal_win_df):
     metrics = {
         "pilot_scope": "Ukulele Pilot Tests (Flight NUS350 DC Soprano Ukulele)",
         "datasets": {
-            "ukulele_01_partial": {
+            "ukulele_01_partial_cycle": {
                 "rows": int(len(partial_df)),
                 "duration_min": round(float(partial_df["elapsed_s"].max()) / 60.0, 1),
                 "min_dht11_c": round(float(partial_df["dht11_c"].min()), 1),
@@ -165,7 +165,7 @@ def compute_metrics(partial_df, closed_df, open_df, cal_room_df, cal_win_df):
                 "rows": int(len(closed_df)),
                 "duration_min": round(float(closed_df["elapsed_s"].max()) / 60.0, 1),
             },
-            "ukulele_03_open_shock": {
+            "ukulele_03_open_shock_cycle": {
                 "rows": int(len(open_df)),
                 "duration_min": round(float(open_df["elapsed_s"].max()) / 60.0, 1),
             },
@@ -523,11 +523,11 @@ def plot_05_calibration(cal_room_df, cal_win_df, metrics):
 
 def main():
     CHARTS_DIR.mkdir(parents=True, exist_ok=True)
-    partial_df = load_ukulele_csv(DATA_DIR / "ukulele_01_partial.csv")
+    partial_df = load_ukulele_csv(DATA_DIR / "ukulele_01_partial_cycle.csv")
     closed_df = load_ukulele_csv(DATA_DIR / "ukulele_02_closed_cycle.csv")
-    open_df = load_ukulele_csv(DATA_DIR / "ukulele_03_open_shock.csv")
-    cal_room_df = load_calibration_csv(CAL_DIR / "termistor_vs_dht11.csv")
-    cal_win_df = load_calibration_csv(CAL_DIR / "termistor_vs_dht11_windowsill.csv")
+    open_df = load_ukulele_csv(DATA_DIR / "ukulele_03_open_shock_cycle.csv")
+    cal_room_df = load_calibration_csv(CAL_DIR / "thermistor_vs_dht11.csv")
+    cal_win_df = load_calibration_csv(CAL_DIR / "thermistor_vs_dht11_windowsill.csv")
 
     metrics, warm_fit_slice, warm_fit, open_fit_slice, open_fit = compute_metrics(
         partial_df, closed_df, open_df, cal_room_df, cal_win_df

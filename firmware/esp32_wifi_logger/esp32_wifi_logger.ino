@@ -16,7 +16,7 @@ const int PIN_DHT = 6;
 const int PIN_LED = 8;
 
 // 10k NTC thermistor (B=3950) in a 10k voltage divider powered at 3.3V.
-const float R_FIXED = 10000.0f;
+const float R_FIXED = 9850.0f;
 const float R0      = 10000.0f;
 const float B_VAL   = 3950.0f;
 const float T0      = 298.15f;

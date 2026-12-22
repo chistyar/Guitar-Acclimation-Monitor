@@ -63,7 +63,7 @@ Before any dew-point or delta calculation runs, `evaluateAcclimation()` checks:
 - Any disconnected wire, bad DHT11/SHT checksum, or out-of-range reading immediately returns `LED_RED` with `REASON_SENSOR_ERROR`. **A broken sensor can never fail open to `GREEN`.**
 
 ### 4.2 Steinhart-Hart B-Parameter Thermistor Conversion
-- **Formula origin:** Standard Steinhart-Hart simplified B-parameter equation for NTC thermistors (`R0 = 10000 Ω`, `B = 3950 K`, `T0 = 298.15 K`, `R_fixed = 10000 Ω` at `3300 mV`):
+- **Formula origin:** Standard Steinhart-Hart simplified B-parameter equation for NTC thermistors (`R0 = 10000 Ω`, `B = 3950 K`, `T0 = 298.15 K`, `R_fixed = 9850 Ω` measured at `3300 mV`):
   - `R_ntc = R_fixed * (mv / (vcc_mv - mv))`
   - `1 / T_K = (1 / T0) + ln(R_ntc / R0) / B`
 
