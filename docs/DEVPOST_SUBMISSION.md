@@ -25,7 +25,7 @@ Bring an acoustic guitar inside from winter air (`~3 °C`) into a heated room (`
 
 ### How I Built It
 1. **Sensor Calibration Baseline (`Termistor vs DHT11 test/`):** Before touching an instrument, I ran two 20-minute comparison tests (600 samples @ 2 s) on a **Raspberry Pi 5 + ADS7830 I2C ADC + DHT11**, proving that the 10k NTC tracked smoothly without `0.1 °C` step quantization or dropped reads (`99.2%` room / `98.5%` windowsill DHT11 read success; `+0.79 °C` / `+0.81 °C` mean offset).
-2. **ESP32-C3 Lab Testbench & `2026-12-21` Ukulele Pilot (`boot 12`):** When my breadboard common-cathode RGB LED burned out, I built a temporary **Wi-Fi + Python `localhost:8080` lab testbench** (`firmware/esp32_wifi_logger/` + `dashboard/`) to stream 1 Hz telemetry into CSVs (`13,823` total rows; `12,099` rows in `boot 12`).
+2. **ESP32-C3 Lab Testbench & Ukulele Pilot (`boot 12`, `~3.4 h`):** When my breadboard common-cathode RGB LED burned out, I built a temporary **Wi-Fi + Python `localhost:8080` lab testbench** (`firmware/esp32_wifi_logger/` + `dashboard/`) to stream 1 Hz telemetry into CSVs (`13,823` total rows; `12,099` rows in `boot 12`).
 3. **Empirical Verification (`analysis/analyze_and_plot.py`):** Using `pandas`, `numpy`, and `scipy.optimize.curve_fit`, I quantified closed-case cooling (`6.08 °C` min, below `7.82 °C` room dew point), closed-case warming (`τ = 23.83 min`, `RMSE = 0.058 °C`, `+0.57 °C/min` peak, `57.42 min` to `18.5 °C`), inside-case sealed control (`3.59–3.73 g/m³` steady absolute humidity, zero condensation), and open-immediately thermal shock (`τ = 3.48 min`, `6.8×` faster; `+4.95 °C/min` body heating, `8.7×` harsher; `RH 67.5% -> 83.3%` spike in ~90s).
 4. **Standalone v2 Reference Architecture:** Defined the deep-sleep offline v2 design (`docs/V2_OFFLINE_ARCHITECTURE.md`) and fail-safe C/C++ decision header (`firmware/v2_indicator_reference/acclimation_logic.h`).
 
@@ -47,7 +47,7 @@ Bring an acoustic guitar inside from winter air (`~3 °C`) into a heated room (`
 - Sealed cold cases maintain steady absolute humidity (`3.59–3.73 g/m³`) and protect the instrument; condensation risk happens *at the moment of premature opening* (`RH 67.5% -> 83.3%` in ~90 s).
 
 ### What's Next
-- Run **Friday's full-size acoustic guitar test** to compare a full dreadnought/orchestra body's `τ_closed`, `τ_open`, and peak `dT/dt` against the `2026-12-21` ukulele pilot.
+- Run **Friday's full-size acoustic guitar test** to compare a full dreadnought/orchestra body's `τ_closed`, `τ_open`, and peak `dT/dt` against the ukulele pilot.
 - Assemble the standalone v2 build with deep sleep, SHT30/SHT40, 3× WS2812B LEDs, and a 3D-printed nitro-safe case clip.
 
 ---

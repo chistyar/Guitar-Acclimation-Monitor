@@ -1,6 +1,6 @@
 # Hardware Architecture, BOM & Breadboard Wiring
 
-**Guitar Acclimation Monitor** is designed as a **completely offline, standalone, low-cost DIY case indicator** (~$3–5 in bare electronics). During the **2026-12-21 Ukulele Pilot Test**, a Wi-Fi + `localhost` telemetry setup (`firmware/esp32_wifi_logger/` + `dashboard/`) was used strictly as a **lab testbench** after the breadboard common-cathode RGB LED burned out, allowing continuous 1 Hz logging and observation without a working status LED.
+**Guitar Acclimation Monitor** is designed as a **completely offline, standalone, low-cost DIY case indicator** (~$3–5 in bare electronics). During the **Ukulele Pilot Test**, a Wi-Fi + `localhost` telemetry setup (`firmware/esp32_wifi_logger/` + `dashboard/`) was used strictly as a **lab testbench** after the breadboard common-cathode RGB LED burned out, allowing continuous 1 Hz logging and observation without a working status LED.
 
 ---
 
@@ -40,7 +40,7 @@ Before building the ESP32-C3 logger, I ran simultaneous 20-minute room and windo
 
 ---
 
-### 2.2 Stage 2 — ESP32-C3 SuperMini Prototype (`2026-12-21` Pilot)
+### 2.2 Stage 2 — ESP32-C3 SuperMini Prototype (Ukulele Pilot)
 
 The ESP32-C3 SuperMini prototype moved sampling onto a $2 microcontroller with hardware ADC oversampling (`32×` in Wi-Fi lab logger, `16×` in offline LittleFS logger) and Steinhart-Hart B-parameter conversion (`R0 = 10 kΩ`, `B = 3950`, `VCC = 3300 mV`).
 
@@ -74,7 +74,7 @@ I hit several real hardware and thermal issues while building and testing the pi
 1. **3.3V LDO Short During Early Prototyping:**
    - An early breadboard wiring mistake shorted the `3.3 V` rail regulated by the onboard LDO. Always verify rail continuity with a multimeter before plugging in USB-C or a battery, and keep exposed NTC leads heat-shrunk so they cannot short against metal case latches or strings.
 2. **Burned-Out Common-Cathode RGB LED -> Wi-Fi Testbench Pivot & 3× WS2812B in v2:**
-   - The single 4-pin common-cathode RGB LED shown on the left side of the ESP32-C3 breadboard diagram burned out on the bench. Rather than stopping the **2026-12-21** experiments, I pivoted to `firmware/esp32_wifi_logger/` + `dashboard/` (`localhost:8080`) purely as a **lab testbench** to observe live readings and record 1 Hz CSV logs.
+   - The single 4-pin common-cathode RGB LED shown on the left side of the ESP32-C3 breadboard diagram burned out on the bench. Rather than stopping the pilot experiments, I pivoted to `firmware/esp32_wifi_logger/` + `dashboard/` (`localhost:8080`) purely as a **lab testbench** to observe live readings and record 1 Hz CSV logs.
    - For standalone **v2**, I replace the discrete 4-pin RGB LED with **3× addressable WS2812B LEDs** on a single data line—giving separate, unmistakable Red/Yellow/Green acclimation + humidity indication with built-in current control.
 3. **ESP32-C3 SuperMini Wi-Fi `WIFI_POWER_8_5dBm` Fix:**
    - On the ESP32-C3 SuperMini, default maximum Wi-Fi TX power frequently triggers RF brownouts, poor antenna coupling, and association drops on compact boards. In `firmware/esp32_wifi_logger/esp32_wifi_logger.ino`, capping TX power via `WiFi.setTxPower(WIFI_POWER_8_5dBm)` stabilized the lab telemetry link across the 3.5-hour `boot 12` run.
@@ -85,5 +85,5 @@ I hit several real hardware and thermal issues while building and testing the pi
 5. **DHT11 `±2 °C / ±5% RH` Accuracy & Quantization Limits -> SHT30/SHT40 in v2:**
    - As proven in `Termistor vs DHT11 test/`, the DHT11 suffers from `0.1 °C` / `1%` step quantization, sluggish response, ~`0.8 °C` offset relative to the NTC (`+0.79 °C` room, `+0.81 °C` windowsill), and occasional failed reads (`99.2%` and `98.5%` success rates). Its `±2 °C / ±5% RH` datasheet tolerance is adequate for a coarse lab pilot (`16 °C` cold shock) but too loose near dew-point thresholds.
    - **v2 Solution:** Replace DHT11 on the ambient/room channel with a calibrated I2C sensor such as **SHT30** or **SHT40** (`±0.2 °C / ±2% RH` typical, reliable I2C reads).
-6. **Pilot Calibration Scope (`2026-12-21` Ukulele vs Full-Size Guitar):**
+6. **Pilot Calibration Scope (Ukulele vs Full-Size Guitar):**
    - All thermal time constants (`τ_closed = 23.83 min`, `τ_open = 3.48 min`) in the initial dataset were measured on a **ukulele** in a padded case. A full-size acoustic guitar has higher body volume and thermal mass and will be tested separately to refine wait-time expectations (though real-time `ΔT` + dew-point sensing in v2 adapts automatically to any instrument).

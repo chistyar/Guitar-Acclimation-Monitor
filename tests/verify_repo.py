@@ -271,7 +271,7 @@ def check_docs_and_structure():
 
     combined = "\n".join(texts.values())
     required_concepts = [
-        ("ukulele pilot label", ("ukulele", "2026-12-21")),
+        ("ukulele pilot label", ("ukulele", "pilot")),
         ("Friday full-size guitar placeholder", ("friday", "guitar")),
         ("bare-electronics BOM", ("$3", "bom")),
         ("Reddit 1ymfx9d research", ("1ymfx9d", "reddit")),

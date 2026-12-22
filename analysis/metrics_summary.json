@@ -1,5 +1,5 @@
 {
-  "pilot_scope": "2026-12-21 Ukulele Pilot Test",
+  "pilot_scope": "Ukulele Pilot Test",
   "datasets": {
     "guitar_full_rows": 13823,
     "guitar_open_test_rows": 948,

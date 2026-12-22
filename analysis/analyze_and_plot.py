@@ -155,7 +155,7 @@ def compute_metrics(full_df, open_df, cal_room_df, cal_win_df):
     room_end_dp = float(magnus_dew_point(room_end_t, room_end_rh))
 
     metrics = {
-        "pilot_scope": "2026-12-21 Ukulele Pilot Test",
+        "pilot_scope": "Ukulele Pilot Test",
         "datasets": {
             "guitar_full_rows": int(len(full_df)),
             "guitar_open_test_rows": int(len(open_df)),
@@ -244,51 +244,55 @@ def compute_metrics(full_df, open_df, cal_room_df, cal_win_df):
 
 def plot_01_full_timeline(b12, metrics):
     fig, ax = plt.subplots(figsize=(12, 5.8), dpi=260)
+    t_origin = b12["ts"].iloc[0]
+    elapsed_min = (b12["ts"] - t_origin).dt.total_seconds() / 60.0
     phases = [
-        ("14:39:00", "15:39:00", C_SKY, "1. Closed Cooling\n(Outside ~2.9 °C)"),
-        ("15:39:00", "16:36:25", C_GREEN, "2. Closed Warming\n(Room ~20.6 °C)"),
-        ("16:51:00", "17:45:00", C_AMBER, "3. Inside-Case Control\n(DHT11 Inside)"),
-        ("17:49:00", "18:00:51", C_VERMILION, "4. Open Shock"),
+        ("14:39:00", "15:39:00", C_SKY, "1. Closed Cooling\n(~60 min, out ~2.9 °C)"),
+        ("15:39:00", "16:36:25", C_GREEN, "2. Closed Warming\n(~57 min, room ~20.6 °C)"),
+        ("16:51:00", "17:45:00", C_AMBER, "3. Inside-Case Control\n(~54 min, DHT11 inside)"),
+        ("17:49:00", "18:00:51", C_VERMILION, "4. Open Shock\n(~12 min)"),
     ]
     for s, e, col, label in phases:
-        t0, t1 = pd.Timestamp(f"2026-12-21 {s}"), pd.Timestamp(f"2026-12-21 {e}")
-        ax.axvspan(t0, t1, color=col, alpha=0.11)
-        mid = t0 + (t1 - t0) / 2
-        ax.text(mid, 24.4, label, ha="center", va="top", fontsize=8.5, fontweight="bold", color=C_SLATE)
+        x0 = (pd.Timestamp(f"2026-12-21 {s}") - t_origin).total_seconds() / 60.0
+        x1 = (pd.Timestamp(f"2026-12-21 {e}") - t_origin).total_seconds() / 60.0
+        ax.axvspan(x0, x1, color=col, alpha=0.11)
+        ax.text((x0 + x1) / 2, 24.4, label, ha="center", va="top", fontsize=8.5, fontweight="bold", color=C_SLATE)
 
-    ax.plot(b12["ts"], b12["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC Thermistor, °C)")
-    ax.plot(b12["ts"], b12["dht11_c"], color=C_VERMILION, lw=1.4, alpha=0.85, ls="--", label="Air (DHT11, °C)")
+    ax.plot(elapsed_min, b12["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC Thermistor, °C)")
+    ax.plot(elapsed_min, b12["dht11_c"], color=C_VERMILION, lw=1.4, alpha=0.85, ls="--", label="Air (DHT11, °C)")
 
     dp_room = metrics["closed_case_warming"]["room_end_dew_point_c"]
     ax.axhline(dp_room, color=C_GREEN, ls=":", lw=1.5, label=f"Room Dew Point ({dp_room:.1f} °C)")
 
+    x_min = (pd.Timestamp("2026-12-21 15:39:00") - t_origin).total_seconds() / 60.0
+    x_warm_end = (pd.Timestamp("2026-12-21 16:36:25") - t_origin).total_seconds() / 60.0
+    x_open_185 = (pd.Timestamp("2026-12-21 17:55:06") - t_origin).total_seconds() / 60.0
     ax.annotate(
         f"Body Min {metrics['closed_case_cooling']['min_body_c']:.2f} °C\n(< {dp_room:.1f} °C Dew Point)",
-        xy=(pd.Timestamp("2026-12-21 15:39:00"), 6.08),
-        xytext=(pd.Timestamp("2026-12-21 15:02:00"), 11.8),
+        xy=(x_min, 6.08),
+        xytext=(x_min - 37, 11.8),
         arrowprops=dict(arrowstyle="->", color=C_SLATE, lw=1.1),
         fontsize=8.5, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C_GRAY, alpha=0.92),
     )
     ax.annotate(
         f"Closed Warming: {metrics['closed_case_warming']['time_to_18_5c_min']:.1f} min to 18.5 °C\n(τ = {metrics['closed_case_warming']['tau_min']:.1f} min)",
-        xy=(pd.Timestamp("2026-12-21 16:36:25"), 18.51),
-        xytext=(pd.Timestamp("2026-12-21 15:52:00"), 13.0),
+        xy=(x_warm_end, 18.51),
+        xytext=(x_warm_end - 44, 13.0),
         arrowprops=dict(arrowstyle="->", color=C_SLATE, lw=1.1),
         fontsize=8.5, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C_GRAY, alpha=0.92),
     )
     ax.annotate(
         f"Open Shock: {metrics['open_immediately_shock']['time_to_18_5c_min']:.1f} min to 18.5 °C\n(+{metrics['open_immediately_shock']['peak_body_rate_c_per_min']:.2f} °C/min)",
-        xy=(pd.Timestamp("2026-12-21 17:55:06"), 18.5),
-        xytext=(pd.Timestamp("2026-12-21 17:06:00"), 18.8),
+        xy=(x_open_185, 18.5),
+        xytext=(x_open_185 - 49, 18.8),
         arrowprops=dict(arrowstyle="->", color=C_VERMILION, lw=1.2),
         fontsize=8.5, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C_VERMILION, alpha=0.95),
     )
 
-    ax.set_title("2026-12-21 Ukulele Pilot Test — Full 3.5-Hour Thermal Timeline (boot_id = 12, 1 Hz)", pad=12)
-    ax.set_xlabel("Local Time (2026-12-21)")
+    ax.set_title("Ukulele Pilot Test — Full ~3.4-Hour Thermal Timeline (boot_id = 12, 1 Hz)", pad=12)
+    ax.set_xlabel("Elapsed Time (minutes)")
     ax.set_ylabel("Temperature (°C)")
     ax.set_ylim(1.0, 25.5)
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     ax.legend(loc="lower left", fontsize=8.8)
     fig.tight_layout()
     fig.savefig(CHARTS_DIR / "01_pilot_full_timeline.png", dpi=260)
@@ -332,7 +336,7 @@ def plot_02_warming_vs_open(b12, open_df, warm_fit_slice, warm_fit, open_fit_sli
         fontsize=9, bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=C_BLUE, alpha=0.95),
     )
 
-    ax.set_title("2026-12-21 Ukulele Pilot Test — Closed-Case Warming vs Open-Immediately Shock", pad=12)
+    ax.set_title("Ukulele Pilot Test — Closed-Case Warming vs Open-Immediately Shock", pad=12)
     ax.set_xlabel("Elapsed Time from Indoor Entry / Opening (minutes)")
     ax.set_ylabel("Ukulele Body Temperature (°C)")
     ax.set_xlim(-0.5, 62.0)
@@ -400,7 +404,7 @@ def plot_03_rates_and_tau(b12, open_df, metrics):
         w = b.get_width()
         ax2_bot.text(w + 0.12, b.get_y() + b.get_height() / 2, f"+{w:.2f} °C/min", va="center", fontsize=9, fontweight="bold")
 
-    fig.suptitle("2026-12-21 Ukulele Pilot Test — Heating Rates & Thermal Time Constants", fontsize=12.5, fontweight="bold", y=0.97)
+    fig.suptitle("Ukulele Pilot Test — Heating Rates & Thermal Time Constants", fontsize=12.5, fontweight="bold", y=0.97)
     fig.subplots_adjust(left=0.07, right=0.56, top=0.84, bottom=0.12)
     fig.savefig(CHARTS_DIR / "03_heating_rates_and_tau.png", dpi=260)
     plt.close(fig)
@@ -409,17 +413,19 @@ def plot_03_rates_and_tau(b12, open_df, metrics):
 def plot_04_dew_point_and_humidity(b12, open_df, metrics):
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11.4, 8.0), dpi=260)
 
-    # Top: Inside-case control (16:51 -> 17:45)
+    # Top: Inside-case control (~54 min)
     ctrl = b12[(b12["ts"] >= "2026-12-21 16:51:00") & (b12["ts"] <= "2026-12-21 17:45:00")].copy()
+    ctrl_t0 = ctrl["ts"].iloc[0]
+    ctrl["el_min"] = (ctrl["ts"] - ctrl_t0).dt.total_seconds() / 60.0
     ctrl_valid = ctrl.dropna(subset=["dew_point_c"])
-    ax1.plot(ctrl["ts"], ctrl["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC, °C)")
-    ax1.plot(ctrl_valid["ts"], ctrl_valid["dht11_c"], color=C_VERMILION, lw=1.6, ls="--", label="Inside-Case Air (DHT11, °C)")
-    ax1.plot(ctrl_valid["ts"], ctrl_valid["dew_point_c"], color=C_GREEN, lw=1.8, ls=":", label="Inside-Case Dew Point (°C)")
-    ax1.fill_between(ctrl_valid["ts"], ctrl_valid["dew_point_c"], ctrl_valid["thermistor_c"], color=C_GREEN, alpha=0.12,
+    ax1.plot(ctrl["el_min"], ctrl["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC, °C)")
+    ax1.plot(ctrl_valid["el_min"], ctrl_valid["dht11_c"], color=C_VERMILION, lw=1.6, ls="--", label="Inside-Case Air (DHT11, °C)")
+    ax1.plot(ctrl_valid["el_min"], ctrl_valid["dew_point_c"], color=C_GREEN, lw=1.8, ls=":", label="Inside-Case Dew Point (°C)")
+    ax1.fill_between(ctrl_valid["el_min"], ctrl_valid["dew_point_c"], ctrl_valid["thermistor_c"], color=C_GREEN, alpha=0.12,
                      label=f"Safe Margin (min +{metrics['inside_case_control']['min_dew_point_margin_c']:.2f} °C)")
 
     ax1_rh = ax1.twinx()
-    ax1_rh.plot(ctrl_valid["ts"], ctrl_valid["humidity_pct"], color=C_PURPLE, lw=1.6, alpha=0.9, label="Inside RH (%)")
+    ax1_rh.plot(ctrl_valid["el_min"], ctrl_valid["humidity_pct"], color=C_PURPLE, lw=1.6, alpha=0.9, label="Inside RH (%)")
     ax1_rh.set_ylabel("Relative Humidity (%)", color=C_PURPLE)
     ax1_rh.tick_params(axis="y", colors=C_PURPLE)
     ax1_rh.set_ylim(18, 92)
@@ -429,56 +435,60 @@ def plot_04_dew_point_and_humidity(b12, open_df, metrics):
     ah_max = metrics["inside_case_control"]["abs_humidity_1702_1716_max_gm3"]
     ax1.text(
         0.02, 0.04,
-        f"Closed Cold Case Control: Abs. Humidity steady {ah_min:.2f}–{ah_max:.2f} g/m³ (17:02–17:16) | "
+        f"Closed Cold Case Control: Abs. Humidity steady {ah_min:.2f}–{ah_max:.2f} g/m³ (14 min window) | "
         f"RH {metrics['inside_case_control']['rh_min_pct']:.1f}% → {metrics['inside_case_control']['rh_max_pct']:.1f}%, ZERO condensation | "
         f"Max wood lag +{metrics['inside_case_control']['max_wood_lag_above_air_c']:.2f} °C",
         transform=ax1.transAxes, fontsize=8.4,
         bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=C_GRAY, alpha=0.95),
     )
-    ax1.set_title("Inside-Case Control Phase (16:51–17:45): Closed Case Prevents Condensation")
+    ax1.set_title("Inside-Case Control Phase (~54 min): Closed Case Prevents Condensation")
+    ax1.set_xlabel("Phase Duration (minutes)")
     ax1.set_ylabel("Temperature (°C)")
     ax1.set_ylim(-7.5, 23.5)
-    ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     h1, l1 = ax1.get_legend_handles_labels()
     h2, l2 = ax1_rh.get_legend_handles_labels()
     ax1.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8.1, ncol=2)
 
-    # Bottom: Open shock (17:45 -> 18:00:51)
-    open_valid = open_df.dropna(subset=["dew_point_c"])
-    ax2.plot(open_df["ts"], open_df["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC, °C)")
-    ax2.plot(open_valid["ts"], open_valid["dht11_c"], color=C_VERMILION, lw=1.6, ls="--", label="Local Air (DHT11, °C)")
-    ax2.plot(open_valid["ts"], open_valid["dew_point_c"], color=C_GREEN, lw=1.8, ls=":", label="Dew Point (°C)")
+    # Bottom: Open shock (~16 min slice)
+    open_t0 = open_df["ts"].iloc[0]
+    open_plot = open_df.copy()
+    open_plot["el_min"] = (open_plot["ts"] - open_t0).dt.total_seconds() / 60.0
+    open_valid = open_plot.dropna(subset=["dew_point_c"])
+    ax2.plot(open_plot["el_min"], open_plot["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC, °C)")
+    ax2.plot(open_valid["el_min"], open_valid["dht11_c"], color=C_VERMILION, lw=1.6, ls="--", label="Local Air (DHT11, °C)")
+    ax2.plot(open_valid["el_min"], open_valid["dew_point_c"], color=C_GREEN, lw=1.8, ls=":", label="Dew Point (°C)")
 
     ax2_rh = ax2.twinx()
-    ax2_rh.plot(open_valid["ts"], open_valid["humidity_pct"], color=C_PURPLE, lw=1.8, label="Local RH (%)")
+    ax2_rh.plot(open_valid["el_min"], open_valid["humidity_pct"], color=C_PURPLE, lw=1.8, label="Local RH (%)")
     ax2_rh.set_ylabel("Relative Humidity (%)", color=C_PURPLE)
     ax2_rh.tick_params(axis="y", colors=C_PURPLE)
     ax2_rh.set_ylim(20, 92)
     ax2_rh.grid(False)
 
-    ax2.axvline(pd.Timestamp("2026-12-21 17:49:00"), color=C_SLATE, ls="-.", lw=1.2)
-    ax2.text(pd.Timestamp("2026-12-21 17:49:08"), 20.8, "Case Opened", fontsize=8.8, fontweight="bold", color=C_SLATE)
+    open_x = (pd.Timestamp("2026-12-21 17:49:00") - open_t0).total_seconds() / 60.0
+    ax2.axvline(open_x, color=C_SLATE, ls="-.", lw=1.2)
+    ax2.text(open_x + 0.15, 20.8, "Case Opened", fontsize=8.8, fontweight="bold", color=C_SLATE)
 
     rh_min = metrics["open_immediately_shock"]["rh_spike_min_pct"]
     rh_max = metrics["open_immediately_shock"]["rh_spike_max_pct"]
+    rh_peak_x = (pd.Timestamp("2026-12-21 17:50:40") - open_t0).total_seconds() / 60.0
     ax2_rh.annotate(
         f"RH Spiked {rh_min:.1f}% → {rh_max:.1f}%\nin ~90 s on Opening",
-        xy=(pd.Timestamp("2026-12-21 17:50:40"), rh_max),
-        xytext=(pd.Timestamp("2026-12-21 17:53:30"), 81.0),
+        xy=(rh_peak_x, rh_max),
+        xytext=(rh_peak_x + 2.8, 81.0),
         arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=1.2),
         fontsize=8.6, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C_PURPLE, alpha=0.95),
     )
 
-    ax2.set_title("Open-Immediately Shock Phase (17:45–18:01): Rapid Local RH Spike & Thermal Gradient")
-    ax2.set_xlabel("Local Time (2026-12-21)")
+    ax2.set_title("Open-Immediately Shock Phase (~16 min): Rapid Local RH Spike & Thermal Gradient")
+    ax2.set_xlabel("Phase Duration (minutes)")
     ax2.set_ylabel("Temperature (°C)")
     ax2.set_ylim(-3.0, 24.0)
-    ax2.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     h3, l3 = ax2.get_legend_handles_labels()
     h4, l4 = ax2_rh.get_legend_handles_labels()
     ax2.legend(h3 + h4, l3 + l4, loc="lower right", fontsize=8.1, ncol=2)
 
-    fig.suptitle("2026-12-21 Ukulele Pilot Test — Dew Point Margin & Humidity Dynamics", fontsize=12.5, fontweight="bold", y=0.98)
+    fig.suptitle("Ukulele Pilot Test — Dew Point Margin & Humidity Dynamics", fontsize=12.5, fontweight="bold", y=0.98)
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(CHARTS_DIR / "04_dew_point_and_humidity_control.png", dpi=260)
     plt.close(fig)

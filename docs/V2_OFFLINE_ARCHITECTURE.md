@@ -1,6 +1,6 @@
 # Standalone v2 Offline Architecture & Indicator Logic
 
-> **Implementation Scope Notice:** `firmware/v2_indicator_reference/acclimation_logic.h` provides **reference decision math and sensor-safety logic only**—not a complete standalone v2 firmware project, Wi-Fi stack, or full WS2812B LED driver application. The Wi-Fi logger (`firmware/esp32_wifi_logger/`) and Python dashboard (`dashboard/`) were built strictly as a **lab testbench** for the `2026-12-21` experiments.
+> **Implementation Scope Notice:** `firmware/v2_indicator_reference/acclimation_logic.h` provides **reference decision math and sensor-safety logic only**—not a complete standalone v2 firmware project, Wi-Fi stack, or full WS2812B LED driver application. The Wi-Fi logger (`firmware/esp32_wifi_logger/`) and Python dashboard (`dashboard/`) were built strictly as a **lab testbench** for the pilot experiments.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **An offline, standalone ~$3–5 DIY guitar-case indicator that replaces cold-weather waiting guesswork with real-time wood temperature, thermal gradient, and dew-point safety.**
 
-> **Target Product vs. Lab Testbench:** The target Guitar Acclimation Monitor is a **completely offline, standalone indicator** inside your instrument case (Red / Yellow / Green LEDs—no Wi-Fi, no phone app, no cloud). During the **2026-12-21 Ukulele Pilot Test**, my breadboard common-cathode RGB LED burned out, so I temporarily built a **Wi-Fi + Python `localhost` dashboard** (`firmware/esp32_wifi_logger/` + `dashboard/`) strictly as a **lab testbench** to observe live telemetry and log 1 Hz CSV data.
+> **Target Product vs. Lab Testbench:** The target Guitar Acclimation Monitor is a **completely offline, standalone indicator** inside your instrument case (Red / Yellow / Green LEDs—no Wi-Fi, no phone app, no cloud). During the **Ukulele Pilot Test**, my breadboard common-cathode RGB LED burned out, so I temporarily built a **Wi-Fi + Python `localhost` dashboard** (`firmware/esp32_wifi_logger/` + `dashboard/`) strictly as a **lab testbench** to observe live telemetry and log 1 Hz CSV data.
 
 ---
 
@@ -14,40 +14,40 @@ When a cold acoustic instrument comes inside from winter air (`~2.9 °C`) into a
 
 ---
 
-## 2026-12-21 Ukulele Pilot Test Results (`boot 12`)
+## Ukulele Pilot Test Results (`boot 12`, ~3.4 h)
 
-> **Important Scope Label:** All thermal curves and metrics below come from the **2026-12-21 Ukulele Pilot Test** (`boot_id = 12`, `12,099` 1 Hz samples across `3.5` hours in `data/guitar_full_2026-12-21.csv` and `948` samples in `data/guitar_open_test_2026-12-21.csv`). A comparison test on a **full-size acoustic guitar** is scheduled for Friday (see [Ukulele vs. Guitar](#ukulele-vs-guitar-friday-test-placeholder)).
+> **Important Scope Label:** All thermal curves and metrics below come from the **Ukulele Pilot Test** (`boot_id = 12`, `12,099` 1 Hz samples across `~3.4 h` in `data/guitar_full_2026-12-21.csv` and `948` samples across `~16 min` in `data/guitar_open_test_2026-12-21.csv`). A comparison test on a **full-size acoustic guitar** is planned next (see [Ukulele vs. Guitar](#ukulele-vs-guitar-next-test-placeholder)).
 
 ### Key Verified Findings (`analysis/metrics_summary.json`)
 
-| Phase (`2026-12-21`, `boot 12`) | Window | Key Measurements | What It Proves |
+| Phase (`boot 12`) | Duration | Key Measurements | What It Proves |
 |---|---|---|---|
-| **1. Closed-Case Cooling** | `14:40:05 -> 15:39:00` | Outside air median `2.9 °C`; body cooled `22.80 °C -> 6.08 °C` (below `7.82 °C` room dew point); free 3-param fit `τ = 19.99 min` (`≈ 20.0 min`, `T_inf = 5.61 °C`, `RMSE = 0.155 °C`, `3,520` samples) | Even a padded case cools the wood below indoor dew point in under an hour |
-| **2. Closed-Case Warming** | `15:39:00 -> 16:36:25` *(fit `15:41:04 -> 16:35:00`, `3,237` samples)* | `τ = 23.83 min` (`T_inf = 19.73 °C`, `RMSE = 0.058 °C`); peak 1-min rate `+0.57 °C/min` (`15:44:47`); reached `18.51 °C` in `57.42 min` (`≈ 57.4 min`); at `15:46` (`~9 min` indoors) body was `8.90 °C` vs `19.17 °C` exterior air (`-10.28 °C` lag) | Closed case buffers warming gently; exterior room air lags far ahead of the wood inside |
-| **3. Inside-Case Control** *(DHT11 inside closed cold case)* | `16:51:00 -> 17:45:00` | Absolute humidity held steady at `3.59–3.73 g/m³` (`17:02–17:16`); RH shifted `34.7% -> 67.0%`; min dew-point margin `+7.63 °C` (**zero condensation**); wood lagged inside air by up to `+6.34 °C` (`15.14 °C` vs `8.8 °C` at `16:59:58`) | Keeping a cold case **closed** traps dry cold air and **prevents condensation** |
-| **4. Open-Immediately Shock** | `17:49:00 -> 18:00:51` *(`709` fit samples)* | `τ = 3.48 min` (**`6.8×` faster** than closed); peak body heating **`+4.95 °C/min`** (`17:50:48`, **`8.7×` harsher** than `+0.57 °C/min`); peak air heating **`+7.00 °C/min`** (`17:50:50`); local RH spiked **`67.5% -> 83.3%`** in ~90 s; reached `18.5 °C` in **`6.10 min`** (`17:55:06`, **`9.4×` faster**) | Opening early exposes cold wood to an `8.7×` thermal shock and immediate local moisture surge |
+| **1. Closed-Case Cooling** | `~59 min` | Outside air median `2.9 °C`; body cooled `22.80 °C -> 6.08 °C` (below `7.82 °C` room dew point); free 3-param fit `τ = 19.99 min` (`≈ 20.0 min`, `T_inf = 5.61 °C`, `RMSE = 0.155 °C`, `3,520` samples) | Even a padded case cools the wood below indoor dew point in under an hour |
+| **2. Closed-Case Warming** | `~57 min` *(fit `54 min`, `3,237` samples)* | `τ = 23.83 min` (`T_inf = 19.73 °C`, `RMSE = 0.058 °C`); peak 1-min rate `+0.57 °C/min` (`~6 min` indoors); reached `18.51 °C` in `57.42 min` (`≈ 57.4 min`); after `~9 min` indoors body was `8.90 °C` vs `19.17 °C` exterior air (`-10.28 °C` lag) | Closed case buffers warming gently; exterior room air lags far ahead of the wood inside |
+| **3. Inside-Case Control** *(DHT11 inside closed cold case)* | `~54 min` | Absolute humidity held steady at `3.59–3.73 g/m³` (during a `14 min` steady window); RH shifted `34.7% -> 67.0%`; min dew-point margin `+7.63 °C` (**zero condensation**); wood lagged inside air by up to `+6.34 °C` (`15.14 °C` vs `8.8 °C` after `~9 min`) | Keeping a cold case **closed** traps dry cold air and **prevents condensation** |
+| **4. Open-Immediately Shock** | `~12 min` *(`709` fit samples)* | `τ = 3.48 min` (**`6.8×` faster** than closed); peak body heating **`+4.95 °C/min`** (`~1.8 min` after opening, **`8.7×` harsher** than `+0.57 °C/min`); peak air heating **`+7.00 °C/min`** (`~1.8 min` after opening); local RH spiked **`67.5% -> 83.3%`** in `~90 s`; reached `18.5 °C` in **`6.10 min`** (**`9.4×` faster**) | Opening early exposes cold wood to an `8.7×` thermal shock and immediate local moisture surge |
 
-*(Early `boot 9` in `data/guitar_full_2026-12-21.csv` also captures an initial outdoor cooling/warming cycle down to `0.6 °C` air / `12.80 °C` NTC across `777` rows; see `data/README.md` for all `boot_id` `1..12` details.)*
+*(Early `boot 9` in `data/guitar_full_2026-12-21.csv` also captures an initial `~26 min` outdoor cooling/warming cycle down to `0.6 °C` air / `12.80 °C` NTC across `777` rows; see `data/README.md` for all `boot_id` `1..12` details.)*
 
-### 1. Full 3.5-Hour Pilot Timeline (`boot 12`)
-![2026-12-21 Ukulele Pilot Test — Full 3.5-Hour Thermal Timeline](charts/01_pilot_full_timeline.png)
+### 1. Full ~3.4-Hour Pilot Timeline (`boot 12`)
+![Ukulele Pilot Test — Full Thermal Timeline](charts/01_pilot_full_timeline.png)
 
 ### 2. Closed-Case Warming vs. Open-Immediately Thermal Shock
-![2026-12-21 Ukulele Pilot Test — Closed-Case Warming vs Open-Immediately Shock](charts/02_closed_warming_vs_open_shock.png)
+![Ukulele Pilot Test — Closed-Case Warming vs Open-Immediately Shock](charts/02_closed_warming_vs_open_shock.png)
 
 ### 3. 1-Minute Heating Rates (`dT/dt`) & Time Constants (`τ`)
-![2026-12-21 Ukulele Pilot Test — Heating Rates & Thermal Time Constants](charts/03_heating_rates_and_tau.png)
+![Ukulele Pilot Test — Heating Rates & Thermal Time Constants](charts/03_heating_rates_and_tau.png)
 
 ### 4. Dew Point Margin & Inside-Case Humidity Control
-![2026-12-21 Ukulele Pilot Test — Dew Point Margin & Humidity Dynamics](charts/04_dew_point_and_humidity_control.png)
+![Ukulele Pilot Test — Dew Point Margin & Humidity Dynamics](charts/04_dew_point_and_humidity_control.png)
 
 ---
 
-## Ukulele vs. Guitar (Friday Test Placeholder)
+## Ukulele vs. Guitar (Next Test Placeholder)
 
-All `2026-12-21` metrics above are from the **ukulele pilot test**. Because a full-size acoustic guitar has substantially larger internal air volume, greater wood mass, and typically a rigid hardshell or thicker gig bag, its cooling/warming time constants are expected to differ significantly. This table reserves slots for **Friday's full-size acoustic guitar test**:
+All pilot metrics above are from the **ukulele pilot test**. Because a full-size acoustic guitar has substantially larger internal air volume, greater wood mass, and typically a rigid hardshell or thicker gig bag, its cooling/warming time constants are expected to differ significantly. This table reserves slots for the **full-size acoustic guitar test**:
 
-| Metric | 2026-12-21 Ukulele Pilot (`boot 12`) | Friday Full-Size Acoustic Guitar Test | Expected Difference / Notes |
+| Metric | Ukulele Pilot (`boot 12`) | Full-Size Acoustic Guitar Test | Expected Difference / Notes |
 |---|---|---|---|
 | Instrument & Case | Ukulele in padded case | *TBD — Full-size acoustic guitar* | Higher wood thermal mass & larger enclosed air volume |
 | Closed-Case Cooling `τ_cool` | `19.99 min` *(free 3-param fit)* | *TBD (Friday dataset)* | Larger body/case expected to yield slower `τ_cool` |
@@ -84,7 +84,7 @@ Before building the ESP32-C3 logger, I preserved the standalone **`Termistor vs 
   3. **ESP32-C3 SuperMini Wi-Fi fix:** Required `WiFi.setTxPower(WIFI_POWER_8_5dBm)` in the lab logger to stop RF brownouts/drops.
   4. **Power-bank auto-shutoff & `+2..3 °C` continuous self-heating:** Continuous polling warmed the PCB and tripped USB power-bank shutoffs; solved in v2 via **ESP32-C3 deep sleep**.
   5. **DHT11 `±2 °C / ±5% RH` & quantization limits:** Motivating **SHT30/SHT40** in v2.
-  6. **Ukulele vs. guitar mass difference:** `2026-12-21` time constants apply to the pilot ukulele; Friday's test will characterize a full-size guitar.
+  6. **Ukulele vs. guitar mass difference:** Pilot time constants apply to the ukulele; the upcoming full-size guitar test will measure a larger body.
 
 ---
 
@@ -103,7 +103,7 @@ The target v2 indicator runs **completely offline** on an ESP32-C3 SuperMini usi
 
 I analyzed Reddit thread **`1ymfx9d`** on `r/AcousticGuitar` (**7.8K views, 37 comments**) and tested common claims against `boot 12` data in [`docs/COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md):
 - **Addressing skepticism (`speakingseriously`, `TheTurtleCub`):** Even if modern poly finishes resist checking, opening early inflicts an **`8.7×` steeper heating rate** (`+4.95 °C/min` body, `+7.00 °C/min` air) and spikes local RH **`67.5% -> 83.3%`** on exposed bare interior bracing, fretboard, and hardware.
-- **Addressing player misconceptions (`BarbersBasement`, `Gavtoon`, `rogue_jackalope`):** Exterior room air (`19.17 °C` at `15:46`) lies about closed-case wood temperature (`8.90 °C`, `-10.28 °C` lag), and keeping a cold case closed keeps inside absolute humidity steady (`3.59–3.73 g/m³`) with **zero condensation**.
+- **Addressing player misconceptions (`BarbersBasement`, `Gavtoon`, `rogue_jackalope`):** Exterior room air (`19.17 °C` after `~9 min` indoors) lies about closed-case wood temperature (`8.90 °C`, `-10.28 °C` lag), and keeping a cold case closed keeps inside absolute humidity steady (`3.59–3.73 g/m³`) with **zero condensation**.
 
 ---
 
