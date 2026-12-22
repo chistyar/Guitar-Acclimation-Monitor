@@ -7,7 +7,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_DIR / "data"
@@ -60,7 +59,7 @@ def exp_approach(t_min, t_inf, amplitude, tau_min):
 
 
 def fit_tau(df_slice, p0):
-    t_min = (df_slice["ts"] - df_slice["ts"].iloc[0]).dt.total_seconds().to_numpy() / 60.0
+    t_min = (df_slice["elapsed_s"].to_numpy() - df_slice["elapsed_s"].iloc[0]) / 60.0
     y = df_slice["thermistor_c"].to_numpy()
     popt, _ = curve_fit(exp_approach, t_min, y, p0=p0, maxfev=10000)
     pred = exp_approach(t_min, *popt)
@@ -76,11 +75,11 @@ def fit_tau(df_slice, p0):
     }
 
 
-def load_pilot_csv(path):
+def load_ukulele_csv(path):
     df = pd.read_csv(path)
-    df["ts"] = pd.to_datetime(df["timestamp"])
-    for col in ["thermistor_c", "dht11_c", "diff_c", "humidity_pct"]:
+    for col in ["elapsed_s", "thermistor_c", "dht11_c", "diff_c", "humidity_pct"]:
         df[col] = pd.to_numeric(df[col], errors="coerce")
+    df["el_min"] = df["elapsed_s"] / 60.0
     df["dew_point_c"] = magnus_dew_point(df["dht11_c"], df["humidity_pct"])
     df["abs_hum_gm3"] = absolute_humidity_gm3(df["dht11_c"], df["humidity_pct"])
     # 1-minute rolling heating/cooling rate (60 samples at 1 Hz)
@@ -96,41 +95,40 @@ def load_calibration_csv(path):
     return df
 
 
-def compute_metrics(full_df, open_df, cal_room_df, cal_win_df):
-    b9 = full_df[full_df["boot_id"] == 9]
-    b12 = full_df[full_df["boot_id"] == 12].copy().reset_index(drop=True)
-
-    # 1. Closed-case cooling (boot 12)
-    cool_win = b12[(b12["ts"] >= "2026-12-21 14:39:00") & (b12["ts"] <= "2026-12-21 15:39:00")]
+def compute_metrics(partial_df, closed_df, open_df, cal_room_df, cal_win_df):
+    # 1. Closed-case cooling (ukulele_02_closed_cycle)
+    cool_win = closed_df[(closed_df["elapsed_s"] >= 140) & (closed_df["elapsed_s"] <= 3739)]
     cool_peak_row = cool_win.loc[cool_win["thermistor_c"].idxmax()]
     cool_min_row = cool_win.loc[cool_win["thermistor_c"].idxmin()]
-    cool_fit_slice = b12[(b12["ts"] >= cool_peak_row["ts"]) & (b12["ts"] <= "2026-12-21 15:39:00")]
+    cool_fit_slice = closed_df[(closed_df["elapsed_s"] >= cool_peak_row["elapsed_s"]) & (closed_df["elapsed_s"] <= 3739)]
     cool_fit = fit_tau(cool_fit_slice, p0=[3.0, -17.0, 20.0])
-    out_air = b12[(b12["ts"] >= "2026-12-21 15:00:00") & (b12["ts"] <= "2026-12-21 15:37:00")]
+    out_air = closed_df[(closed_df["elapsed_s"] >= 1400) & (closed_df["elapsed_s"] <= 3620)]
 
-    # 2. Closed-case warming (boot 12)
-    warm_win = b12[(b12["ts"] >= "2026-12-21 15:39:00") & (b12["ts"] <= "2026-12-21 16:36:25")]
-    warm_fit_slice = b12[(b12["ts"] >= "2026-12-21 15:41:04") & (b12["ts"] <= "2026-12-21 16:35:00")]
+    # 2. Closed-case warming (ukulele_02_closed_cycle)
+    warm_win = closed_df[(closed_df["elapsed_s"] >= 3739) & (closed_df["elapsed_s"] <= 7184)]
+    warm_fit_slice = closed_df[(closed_df["elapsed_s"] >= 3863) & (closed_df["elapsed_s"] <= 7099)]
     warm_fit = fit_tau(warm_fit_slice, p0=[20.0, 14.0, 23.0])
     warm_peak_rate_row = warm_win.loc[warm_win["rate_ntc_c_min"].idxmax()]
     warm_185_row = warm_win[warm_win["thermistor_c"] >= 18.5].iloc[0]
-    warm_end_room = b12[(b12["ts"] >= "2026-12-21 16:30:00") & (b12["ts"] <= "2026-12-21 16:37:00")]
-    lag_1546 = b12[(b12["ts"] >= "2026-12-21 15:46:00") & (b12["ts"] <= "2026-12-21 15:47:00")]
+    warm_end_room = closed_df[(closed_df["elapsed_s"] >= 6800) & (closed_df["elapsed_s"] <= 7220)]
+    lag_9min = closed_df[(closed_df["elapsed_s"] >= 4159) & (closed_df["elapsed_s"] <= 4219)]
 
-    # 3. Inside-case control test (boot 12)
-    ctrl_win = b12[(b12["ts"] >= "2026-12-21 16:51:00") & (b12["ts"] <= "2026-12-21 17:45:00")].copy()
-    ctrl_steady = b12[(b12["ts"] >= "2026-12-21 17:02:00") & (b12["ts"] <= "2026-12-21 17:16:00")]
+    # 3. Inside-case control (ukulele_03_open_shock, first ~54 min while closed)
+    ctrl_win = open_df[(open_df["elapsed_s"] >= 75) & (open_df["elapsed_s"] <= 3315)].copy()
+    ctrl_steady = open_df[(open_df["elapsed_s"] >= 735) & (open_df["elapsed_s"] <= 1575)]
     ctrl_win["wood_minus_air"] = ctrl_win["thermistor_c"] - ctrl_win["dht11_c"]
     ctrl_max_lag_row = ctrl_win.loc[ctrl_win["wood_minus_air"].idxmax()]
     ctrl_min_dp_margin = float((ctrl_win["thermistor_c"] - ctrl_win["dew_point_c"]).min())
 
-    # 4. Open-immediately shock test
-    open_fit_slice = open_df[open_df["ts"] >= "2026-12-21 17:49:00"]
+    # 4. Open-immediately shock (ukulele_03_open_shock, post-opening ~12 min)
+    open_start_s = 3555
+    open_win = open_df[open_df["elapsed_s"] >= 3315].copy()
+    open_fit_slice = open_df[open_df["elapsed_s"] >= open_start_s]
     open_fit = fit_tau(open_fit_slice, p0=[21.5, 16.0, 3.5])
-    open_peak_ntc = open_df.loc[open_df["rate_ntc_c_min"].idxmax()]
-    open_peak_dht = open_df.loc[open_df["rate_dht_c_min"].idxmax()]
-    open_rh_win = open_df[(open_df["ts"] >= "2026-12-21 17:48:00") & (open_df["ts"] <= "2026-12-21 17:51:00")]
-    open_185_row = open_df[open_df["thermistor_c"] >= 18.5].iloc[0]
+    open_peak_ntc = open_win.loc[open_win["rate_ntc_c_min"].idxmax()]
+    open_peak_dht = open_win.loc[open_win["rate_dht_c_min"].idxmax()]
+    open_rh_win = open_df[(open_df["elapsed_s"] >= 3495) & (open_df["elapsed_s"] <= 3675)]
+    open_185_row = open_fit_slice[open_fit_slice["thermistor_c"] >= 18.5].iloc[0]
 
     def cal_stats(cdf):
         ok_n = int(cdf["DHT11_C"].notna().sum())
@@ -148,37 +146,34 @@ def compute_metrics(full_df, open_df, cal_room_df, cal_win_df):
             "dht11_ok_pct": round(100.0 * ok_n / total_n, 1),
         }
 
-    warm_to_185_min = (warm_185_row["ts"] - pd.Timestamp("2026-12-21 15:39:00")).total_seconds() / 60.0
-    open_to_185_min = (open_185_row["ts"] - pd.Timestamp("2026-12-21 17:49:00")).total_seconds() / 60.0
+    warm_to_185_min = (float(warm_185_row["elapsed_s"]) - 3739.0) / 60.0
+    open_to_185_min = (float(open_185_row["elapsed_s"]) - open_start_s) / 60.0
     room_end_t = float(warm_end_room["dht11_c"].mean())
     room_end_rh = float(warm_end_room["humidity_pct"].mean())
     room_end_dp = float(magnus_dew_point(room_end_t, room_end_rh))
 
     metrics = {
-        "pilot_scope": "Ukulele Pilot Test",
+        "pilot_scope": "Ukulele Pilot Tests (Flight NUS350 DC Soprano Ukulele)",
         "datasets": {
-            "guitar_full_rows": int(len(full_df)),
-            "guitar_open_test_rows": int(len(open_df)),
-            "boot_ids": sorted(int(x) for x in full_df["boot_id"].unique()),
-            "boot_9": {
-                "rows": int(len(b9)),
-                "start": str(b9["timestamp"].iloc[0]),
-                "end": str(b9["timestamp"].iloc[-1]),
-                "min_dht11_c": round(float(b9["dht11_c"].min()), 1),
-                "min_thermistor_c": round(float(b9["thermistor_c"].min()), 2),
+            "ukulele_01_partial": {
+                "rows": int(len(partial_df)),
+                "duration_min": round(float(partial_df["elapsed_s"].max()) / 60.0, 1),
+                "min_dht11_c": round(float(partial_df["dht11_c"].min()), 1),
+                "min_thermistor_c": round(float(partial_df["thermistor_c"].min()), 2),
             },
-            "boot_12": {
-                "rows": int(len(b12)),
-                "start": str(b12["timestamp"].iloc[0]),
-                "end": str(b12["timestamp"].iloc[-1]),
+            "ukulele_02_closed_cycle": {
+                "rows": int(len(closed_df)),
+                "duration_min": round(float(closed_df["elapsed_s"].max()) / 60.0, 1),
+            },
+            "ukulele_03_open_shock": {
+                "rows": int(len(open_df)),
+                "duration_min": round(float(open_df["elapsed_s"].max()) / 60.0, 1),
             },
         },
         "closed_case_cooling": {
-            "window": "14:40:05 -> 15:39:00",
+            "duration_min": round((3739.0 - float(cool_peak_row["elapsed_s"])) / 60.0, 1),
             "peak_body_c": round(float(cool_peak_row["thermistor_c"]), 2),
-            "peak_timestamp": str(cool_peak_row["timestamp"]),
             "min_body_c": round(float(cool_min_row["thermistor_c"]), 2),
-            "min_timestamp": str(cool_min_row["timestamp"]),
             "outside_air_median_c": round(float(out_air["dht11_c"].median()), 1),
             "tau_min": round(cool_fit["tau_min"], 2),
             "t_inf_c": round(cool_fit["t_inf_c"], 2),
@@ -186,51 +181,45 @@ def compute_metrics(full_df, open_df, cal_room_df, cal_win_df):
             "fit_samples": cool_fit["n_samples"],
         },
         "closed_case_warming": {
-            "fit_window": "15:41:04 -> 16:35:00",
+            "fit_duration_min": round((7099.0 - 3863.0) / 60.0, 1),
             "fit_samples": warm_fit["n_samples"],
             "tau_min": round(warm_fit["tau_min"], 2),
             "t_inf_c": round(warm_fit["t_inf_c"], 2),
             "rmse_c": round(warm_fit["rmse_c"], 4),
             "peak_rate_c_per_min": round(float(warm_peak_rate_row["rate_ntc_c_min"]), 2),
-            "peak_rate_timestamp": str(warm_peak_rate_row["timestamp"]),
             "reached_18_5c_temp_c": round(float(warm_185_row["thermistor_c"]), 2),
-            "reached_18_5c_timestamp": str(warm_185_row["timestamp"]),
             "time_to_18_5c_min": round(warm_to_185_min, 2),
             "room_end_dht11_c": round(room_end_t, 1),
             "room_end_rh_pct": round(room_end_rh, 1),
             "room_end_dew_point_c": round(room_end_dp, 2),
-            "nine_min_lag_1546_ntc_mean_c": round(float(lag_1546["thermistor_c"].mean()), 2),
-            "nine_min_lag_1546_dht11_mean_c": round(float(lag_1546["dht11_c"].mean()), 2),
-            "nine_min_lag_1546_diff_c": round(float(lag_1546["thermistor_c"].mean() - lag_1546["dht11_c"].mean()), 2),
+            "nine_min_lag_ntc_mean_c": round(float(lag_9min["thermistor_c"].mean()), 2),
+            "nine_min_lag_dht11_mean_c": round(float(lag_9min["dht11_c"].mean()), 2),
+            "nine_min_lag_diff_c": round(float(lag_9min["thermistor_c"].mean() - lag_9min["dht11_c"].mean()), 2),
         },
         "inside_case_control": {
-            "window": "16:51:00 -> 17:45:00",
+            "duration_min": round((3315.0 - 75.0) / 60.0, 1),
             "rh_min_pct": round(float(ctrl_win["humidity_pct"].min()), 1),
             "rh_max_pct": round(float(ctrl_win["humidity_pct"].max()), 1),
-            "abs_humidity_1702_1716_min_gm3": round(float(ctrl_steady["abs_hum_gm3"].min()), 2),
-            "abs_humidity_1702_1716_max_gm3": round(float(ctrl_steady["abs_hum_gm3"].max()), 2),
+            "abs_humidity_steady_min_gm3": round(float(ctrl_steady["abs_hum_gm3"].min()), 2),
+            "abs_humidity_steady_max_gm3": round(float(ctrl_steady["abs_hum_gm3"].max()), 2),
             "min_dew_point_margin_c": round(ctrl_min_dp_margin, 2),
             "zero_condensation": bool(ctrl_min_dp_margin > 0.0),
             "max_wood_lag_above_air_c": round(float(ctrl_max_lag_row["wood_minus_air"]), 2),
-            "max_wood_lag_timestamp": str(ctrl_max_lag_row["timestamp"]),
             "max_wood_lag_wood_c": round(float(ctrl_max_lag_row["thermistor_c"]), 2),
             "max_wood_lag_air_c": round(float(ctrl_max_lag_row["dht11_c"]), 1),
         },
         "open_immediately_shock": {
-            "fit_window": "17:49:00 -> 18:00:51",
+            "fit_duration_min": round((float(open_df["elapsed_s"].max()) - open_start_s) / 60.0, 1),
             "fit_samples": open_fit["n_samples"],
             "tau_min": round(open_fit["tau_min"], 2),
             "t_inf_c": round(open_fit["t_inf_c"], 2),
             "rmse_c": round(open_fit["rmse_c"], 4),
             "tau_speedup_vs_closed": round(warm_fit["tau_min"] / open_fit["tau_min"], 1),
             "peak_body_rate_c_per_min": round(float(open_peak_ntc["rate_ntc_c_min"]), 2),
-            "peak_body_rate_timestamp": str(open_peak_ntc["timestamp"]),
             "body_rate_ratio_vs_closed": round(float(open_peak_ntc["rate_ntc_c_min"]) / float(warm_peak_rate_row["rate_ntc_c_min"]), 1),
             "peak_air_rate_c_per_min": round(float(open_peak_dht["rate_dht_c_min"]), 2),
-            "peak_air_rate_timestamp": str(open_peak_dht["timestamp"]),
             "rh_spike_min_pct": round(float(open_rh_win["humidity_pct"].min()), 1),
             "rh_spike_max_pct": round(float(open_rh_win["humidity_pct"].max()), 1),
-            "reached_18_5c_timestamp": str(open_185_row["timestamp"]),
             "time_to_18_5c_min": round(open_to_185_min, 2),
             "speedup_to_18_5c_vs_closed": round(warm_to_185_min / open_to_185_min, 1),
         },
@@ -239,57 +228,58 @@ def compute_metrics(full_df, open_df, cal_room_df, cal_win_df):
             "windowsill": cal_stats(cal_win_df),
         },
     }
-    return metrics, b12, cool_fit_slice, cool_fit, warm_fit_slice, warm_fit, open_fit_slice, open_fit
+    return metrics, warm_fit_slice, warm_fit, open_fit_slice, open_fit
 
 
-def plot_01_full_timeline(b12, metrics):
+def plot_01_full_timeline(closed_df, open_df, metrics):
     fig, ax = plt.subplots(figsize=(12, 5.8), dpi=260)
-    t_origin = b12["ts"].iloc[0]
-    elapsed_min = (b12["ts"] - t_origin).dt.total_seconds() / 60.0
+    offset_min = float(closed_df["el_min"].max())
+    open_el = open_df["el_min"] + offset_min
+
     phases = [
-        ("14:39:00", "15:39:00", C_SKY, "1. Closed Cooling\n(~60 min, out ~2.9 °C)"),
-        ("15:39:00", "16:36:25", C_GREEN, "2. Closed Warming\n(~57 min, room ~20.6 °C)"),
-        ("16:51:00", "17:45:00", C_AMBER, "3. Inside-Case Control\n(~54 min, DHT11 inside)"),
-        ("17:49:00", "18:00:51", C_VERMILION, "4. Open Shock\n(~12 min)"),
+        (140 / 60.0, 3739 / 60.0, C_SKY, "1. Closed Cooling\n(~60 min, out ~2.9 °C)"),
+        (3739 / 60.0, 7184 / 60.0, C_GREEN, "2. Closed Warming\n(~57 min, room ~20.6 °C)"),
+        (offset_min + 75 / 60.0, offset_min + 3315 / 60.0, C_AMBER, "3. Inside-Case Control\n(~54 min, DHT11 inside)"),
+        (offset_min + 3555 / 60.0, float(open_el.max()), C_VERMILION, "4. Open Shock\n(~12 min)"),
     ]
-    for s, e, col, label in phases:
-        x0 = (pd.Timestamp(f"2026-12-21 {s}") - t_origin).total_seconds() / 60.0
-        x1 = (pd.Timestamp(f"2026-12-21 {e}") - t_origin).total_seconds() / 60.0
+    for x0, x1, col, label in phases:
         ax.axvspan(x0, x1, color=col, alpha=0.11)
         ax.text((x0 + x1) / 2, 24.4, label, ha="center", va="top", fontsize=8.5, fontweight="bold", color=C_SLATE)
 
-    ax.plot(elapsed_min, b12["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC Thermistor, °C)")
-    ax.plot(elapsed_min, b12["dht11_c"], color=C_VERMILION, lw=1.4, alpha=0.85, ls="--", label="Air (DHT11, °C)")
+    all_t = np.concatenate([closed_df["el_min"].to_numpy(), open_el.to_numpy()])
+    all_th = np.concatenate([closed_df["thermistor_c"].to_numpy(), open_df["thermistor_c"].to_numpy()])
+    all_dh = np.concatenate([closed_df["dht11_c"].to_numpy(), open_df["dht11_c"].to_numpy()])
+
+    ax.plot(all_t, all_th, color=C_BLUE, lw=2.0, label="Ukulele Body (NTC Thermistor, °C)")
+    ax.plot(all_t, all_dh, color=C_VERMILION, lw=1.4, alpha=0.85, ls="--", label="Air (DHT11, °C)")
 
     dp_room = metrics["closed_case_warming"]["room_end_dew_point_c"]
     ax.axhline(dp_room, color=C_GREEN, ls=":", lw=1.5, label=f"Room Dew Point ({dp_room:.1f} °C)")
 
-    x_min = (pd.Timestamp("2026-12-21 15:39:00") - t_origin).total_seconds() / 60.0
-    x_warm_end = (pd.Timestamp("2026-12-21 16:36:25") - t_origin).total_seconds() / 60.0
-    x_open_185 = (pd.Timestamp("2026-12-21 17:55:06") - t_origin).total_seconds() / 60.0
     ax.annotate(
         f"Body Min {metrics['closed_case_cooling']['min_body_c']:.2f} °C\n(< {dp_room:.1f} °C Dew Point)",
-        xy=(x_min, 6.08),
-        xytext=(x_min - 37, 11.8),
+        xy=(3739 / 60.0, 6.08),
+        xytext=(24.0, 11.8),
         arrowprops=dict(arrowstyle="->", color=C_SLATE, lw=1.1),
         fontsize=8.5, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C_GRAY, alpha=0.92),
     )
     ax.annotate(
         f"Closed Warming: {metrics['closed_case_warming']['time_to_18_5c_min']:.1f} min to 18.5 °C\n(τ = {metrics['closed_case_warming']['tau_min']:.1f} min)",
-        xy=(x_warm_end, 18.51),
-        xytext=(x_warm_end - 44, 13.0),
+        xy=(7184 / 60.0, 18.51),
+        xytext=(75.0, 13.0),
         arrowprops=dict(arrowstyle="->", color=C_SLATE, lw=1.1),
         fontsize=8.5, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C_GRAY, alpha=0.92),
     )
+    open_185_x = offset_min + (3555 / 60.0) + metrics["open_immediately_shock"]["time_to_18_5c_min"]
     ax.annotate(
         f"Open Shock: {metrics['open_immediately_shock']['time_to_18_5c_min']:.1f} min to 18.5 °C\n(+{metrics['open_immediately_shock']['peak_body_rate_c_per_min']:.2f} °C/min)",
-        xy=(x_open_185, 18.5),
-        xytext=(x_open_185 - 49, 18.8),
+        xy=(open_185_x, 18.5),
+        xytext=(offset_min + 12.0, 18.8),
         arrowprops=dict(arrowstyle="->", color=C_VERMILION, lw=1.2),
         fontsize=8.5, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C_VERMILION, alpha=0.95),
     )
 
-    ax.set_title("Ukulele Pilot Test — Full ~3.4-Hour Thermal Timeline (boot_id = 12, 1 Hz)", pad=12)
+    ax.set_title("Ukulele Pilot Tests (closed_cycle + open_shock) - Combined ~3.4 h Timeline", pad=12)
     ax.set_xlabel("Elapsed Time (minutes)")
     ax.set_ylabel("Temperature (°C)")
     ax.set_ylim(1.0, 25.5)
@@ -299,22 +289,22 @@ def plot_01_full_timeline(b12, metrics):
     plt.close(fig)
 
 
-def plot_02_warming_vs_open(b12, open_df, warm_fit_slice, warm_fit, open_fit_slice, open_fit, metrics):
+def plot_02_warming_vs_open(closed_df, open_df, warm_fit_slice, warm_fit, open_fit_slice, open_fit, metrics):
     fig, ax = plt.subplots(figsize=(10.5, 5.6), dpi=260)
 
-    closed_df = b12[(b12["ts"] >= "2026-12-21 15:39:00") & (b12["ts"] <= "2026-12-21 16:40:00")].copy()
-    closed_t = (closed_df["ts"] - pd.Timestamp("2026-12-21 15:39:00")).dt.total_seconds() / 60.0
-    open_sub = open_df[open_df["ts"] >= "2026-12-21 17:49:00"].copy()
-    open_t = (open_sub["ts"] - pd.Timestamp("2026-12-21 17:49:00")).dt.total_seconds() / 60.0
+    c_sub = closed_df[(closed_df["elapsed_s"] >= 3739) & (closed_df["elapsed_s"] <= 7400)]
+    c_t = (c_sub["elapsed_s"] - 3739) / 60.0
+    o_sub = open_df[open_df["elapsed_s"] >= 3555]
+    o_t = (o_sub["elapsed_s"] - 3555) / 60.0
 
-    ax.plot(closed_t, closed_df["thermistor_c"], color=C_BLUE, lw=2.3, label="Closed-Case Warming (Measured NTC)")
-    warm_fit_t = (warm_fit_slice["ts"] - pd.Timestamp("2026-12-21 15:39:00")).dt.total_seconds() / 60.0
-    ax.plot(warm_fit_t, warm_fit["pred"], color=C_SKY, ls="--", lw=1.6,
+    ax.plot(c_t, c_sub["thermistor_c"], color=C_BLUE, lw=2.3, label="Closed-Case Warming (ukulele_02_closed_cycle)")
+    wf_t = (warm_fit_slice["elapsed_s"] - 3739) / 60.0
+    ax.plot(wf_t, warm_fit["pred"], color=C_SKY, ls="--", lw=1.6,
             label=f"Closed Exp. Fit (τ = {metrics['closed_case_warming']['tau_min']:.2f} min, RMSE = {metrics['closed_case_warming']['rmse_c']:.3f} °C)")
 
-    ax.plot(open_t, open_sub["thermistor_c"], color=C_VERMILION, lw=2.3, label="Open-Immediately Shock (Measured NTC)")
-    open_fit_t = (open_fit_slice["ts"] - pd.Timestamp("2026-12-21 17:49:00")).dt.total_seconds() / 60.0
-    ax.plot(open_fit_t, open_fit["pred"], color=C_AMBER, ls="--", lw=1.6,
+    ax.plot(o_t, o_sub["thermistor_c"], color=C_VERMILION, lw=2.3, label="Open-Immediately Shock (ukulele_03_open_shock)")
+    of_t = (open_fit_slice["elapsed_s"] - 3555) / 60.0
+    ax.plot(of_t, open_fit["pred"], color=C_AMBER, ls="--", lw=1.6,
             label=f"Open Exp. Fit (τ = {metrics['open_immediately_shock']['tau_min']:.2f} min)")
 
     ax.axhline(18.5, color=C_GREEN, ls=":", lw=1.6, label="Safe Threshold (18.5 °C, ΔT ≈ 2 °C)")
@@ -336,7 +326,7 @@ def plot_02_warming_vs_open(b12, open_df, warm_fit_slice, warm_fit, open_fit_sli
         fontsize=9, bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=C_BLUE, alpha=0.95),
     )
 
-    ax.set_title("Ukulele Pilot Test — Closed-Case Warming vs Open-Immediately Shock", pad=12)
+    ax.set_title("Ukulele Pilot Test: Closed-Case Warming vs Open-Immediately Shock", pad=12)
     ax.set_xlabel("Elapsed Time from Indoor Entry / Opening (minutes)")
     ax.set_ylabel("Ukulele Body Temperature (°C)")
     ax.set_xlim(-0.5, 62.0)
@@ -347,17 +337,17 @@ def plot_02_warming_vs_open(b12, open_df, warm_fit_slice, warm_fit, open_fit_sli
     plt.close(fig)
 
 
-def plot_03_rates_and_tau(b12, open_df, metrics):
+def plot_03_rates_and_tau(closed_df, open_df, metrics):
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 5.3), dpi=260, gridspec_kw={"width_ratios": [1.45, 1.0]})
 
-    closed_df = b12[(b12["ts"] >= "2026-12-21 15:39:00") & (b12["ts"] <= "2026-12-21 16:39:00")].copy()
-    closed_t = (closed_df["ts"] - pd.Timestamp("2026-12-21 15:39:00")).dt.total_seconds() / 60.0
-    open_sub = open_df[open_df["ts"] >= "2026-12-21 17:49:00"].copy()
-    open_t = (open_sub["ts"] - pd.Timestamp("2026-12-21 17:49:00")).dt.total_seconds() / 60.0
+    c_sub = closed_df[(closed_df["elapsed_s"] >= 3739) & (closed_df["elapsed_s"] <= 7340)]
+    c_t = (c_sub["elapsed_s"] - 3739) / 60.0
+    o_sub = open_df[open_df["elapsed_s"] >= 3555]
+    o_t = (o_sub["elapsed_s"] - 3555) / 60.0
 
-    ax1.plot(open_t, open_sub["rate_dht_c_min"], color=C_AMBER, ls="--", lw=1.6, label="Open Shock — Air (DHT11)")
-    ax1.plot(open_t, open_sub["rate_ntc_c_min"], color=C_VERMILION, lw=2.2, label="Open Shock — Ukulele Body (NTC)")
-    ax1.plot(closed_t, closed_df["rate_ntc_c_min"], color=C_BLUE, lw=2.0, label="Closed Case — Ukulele Body (NTC)")
+    ax1.plot(o_t, o_sub["rate_dht_c_min"], color=C_AMBER, ls="--", lw=1.6, label="Open Shock: Air (DHT11)")
+    ax1.plot(o_t, o_sub["rate_ntc_c_min"], color=C_VERMILION, lw=2.2, label="Open Shock: Ukulele Body (NTC)")
+    ax1.plot(c_t, c_sub["rate_ntc_c_min"], color=C_BLUE, lw=2.0, label="Closed Case: Ukulele Body (NTC)")
 
     p_open_ntc = metrics["open_immediately_shock"]["peak_body_rate_c_per_min"]
     p_open_dht = metrics["open_immediately_shock"]["peak_air_rate_c_per_min"]
@@ -404,38 +394,37 @@ def plot_03_rates_and_tau(b12, open_df, metrics):
         w = b.get_width()
         ax2_bot.text(w + 0.12, b.get_y() + b.get_height() / 2, f"+{w:.2f} °C/min", va="center", fontsize=9, fontweight="bold")
 
-    fig.suptitle("Ukulele Pilot Test — Heating Rates & Thermal Time Constants", fontsize=12.5, fontweight="bold", y=0.97)
+    fig.suptitle("Ukulele Pilot Test: Heating Rates & Thermal Time Constants", fontsize=12.5, fontweight="bold", y=0.97)
     fig.subplots_adjust(left=0.07, right=0.56, top=0.84, bottom=0.12)
     fig.savefig(CHARTS_DIR / "03_heating_rates_and_tau.png", dpi=260)
     plt.close(fig)
 
 
-def plot_04_dew_point_and_humidity(b12, open_df, metrics):
+def plot_04_dew_point_and_humidity(open_df, metrics):
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11.4, 8.0), dpi=260)
 
     # Top: Inside-case control (~54 min)
-    ctrl = b12[(b12["ts"] >= "2026-12-21 16:51:00") & (b12["ts"] <= "2026-12-21 17:45:00")].copy()
-    ctrl_t0 = ctrl["ts"].iloc[0]
-    ctrl["el_min"] = (ctrl["ts"] - ctrl_t0).dt.total_seconds() / 60.0
+    ctrl = open_df[(open_df["elapsed_s"] >= 75) & (open_df["elapsed_s"] <= 3315)].copy()
+    ctrl["phase_min"] = (ctrl["elapsed_s"] - 75) / 60.0
     ctrl_valid = ctrl.dropna(subset=["dew_point_c"])
-    ax1.plot(ctrl["el_min"], ctrl["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC, °C)")
-    ax1.plot(ctrl_valid["el_min"], ctrl_valid["dht11_c"], color=C_VERMILION, lw=1.6, ls="--", label="Inside-Case Air (DHT11, °C)")
-    ax1.plot(ctrl_valid["el_min"], ctrl_valid["dew_point_c"], color=C_GREEN, lw=1.8, ls=":", label="Inside-Case Dew Point (°C)")
-    ax1.fill_between(ctrl_valid["el_min"], ctrl_valid["dew_point_c"], ctrl_valid["thermistor_c"], color=C_GREEN, alpha=0.12,
+    ax1.plot(ctrl["phase_min"], ctrl["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC, °C)")
+    ax1.plot(ctrl_valid["phase_min"], ctrl_valid["dht11_c"], color=C_VERMILION, lw=1.6, ls="--", label="Inside-Case Air (DHT11, °C)")
+    ax1.plot(ctrl_valid["phase_min"], ctrl_valid["dew_point_c"], color=C_GREEN, lw=1.8, ls=":", label="Inside-Case Dew Point (°C)")
+    ax1.fill_between(ctrl_valid["phase_min"], ctrl_valid["dew_point_c"], ctrl_valid["thermistor_c"], color=C_GREEN, alpha=0.12,
                      label=f"Safe Margin (min +{metrics['inside_case_control']['min_dew_point_margin_c']:.2f} °C)")
 
     ax1_rh = ax1.twinx()
-    ax1_rh.plot(ctrl_valid["el_min"], ctrl_valid["humidity_pct"], color=C_PURPLE, lw=1.6, alpha=0.9, label="Inside RH (%)")
+    ax1_rh.plot(ctrl_valid["phase_min"], ctrl_valid["humidity_pct"], color=C_PURPLE, lw=1.6, alpha=0.9, label="Inside RH (%)")
     ax1_rh.set_ylabel("Relative Humidity (%)", color=C_PURPLE)
     ax1_rh.tick_params(axis="y", colors=C_PURPLE)
     ax1_rh.set_ylim(18, 92)
     ax1_rh.grid(False)
 
-    ah_min = metrics["inside_case_control"]["abs_humidity_1702_1716_min_gm3"]
-    ah_max = metrics["inside_case_control"]["abs_humidity_1702_1716_max_gm3"]
+    ah_min = metrics["inside_case_control"]["abs_humidity_steady_min_gm3"]
+    ah_max = metrics["inside_case_control"]["abs_humidity_steady_max_gm3"]
     ax1.text(
         0.02, 0.04,
-        f"Closed Cold Case Control: Abs. Humidity steady {ah_min:.2f}–{ah_max:.2f} g/m³ (14 min window) | "
+        f"Closed Cold Case Control: Abs. Humidity steady {ah_min:.2f}-{ah_max:.2f} g/m³ (14 min window) | "
         f"RH {metrics['inside_case_control']['rh_min_pct']:.1f}% → {metrics['inside_case_control']['rh_max_pct']:.1f}%, ZERO condensation | "
         f"Max wood lag +{metrics['inside_case_control']['max_wood_lag_above_air_c']:.2f} °C",
         transform=ax1.transAxes, fontsize=8.4,
@@ -450,28 +439,27 @@ def plot_04_dew_point_and_humidity(b12, open_df, metrics):
     ax1.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8.1, ncol=2)
 
     # Bottom: Open shock (~16 min slice)
-    open_t0 = open_df["ts"].iloc[0]
-    open_plot = open_df.copy()
-    open_plot["el_min"] = (open_plot["ts"] - open_t0).dt.total_seconds() / 60.0
-    open_valid = open_plot.dropna(subset=["dew_point_c"])
-    ax2.plot(open_plot["el_min"], open_plot["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC, °C)")
-    ax2.plot(open_valid["el_min"], open_valid["dht11_c"], color=C_VERMILION, lw=1.6, ls="--", label="Local Air (DHT11, °C)")
-    ax2.plot(open_valid["el_min"], open_valid["dew_point_c"], color=C_GREEN, lw=1.8, ls=":", label="Dew Point (°C)")
+    op = open_df[open_df["elapsed_s"] >= 3315].copy()
+    op["phase_min"] = (op["elapsed_s"] - 3315) / 60.0
+    op_valid = op.dropna(subset=["dew_point_c"])
+    ax2.plot(op["phase_min"], op["thermistor_c"], color=C_BLUE, lw=2.0, label="Ukulele Body (NTC, °C)")
+    ax2.plot(op_valid["phase_min"], op_valid["dht11_c"], color=C_VERMILION, lw=1.6, ls="--", label="Local Air (DHT11, °C)")
+    ax2.plot(op_valid["phase_min"], op_valid["dew_point_c"], color=C_GREEN, lw=1.8, ls=":", label="Dew Point (°C)")
 
     ax2_rh = ax2.twinx()
-    ax2_rh.plot(open_valid["el_min"], open_valid["humidity_pct"], color=C_PURPLE, lw=1.8, label="Local RH (%)")
+    ax2_rh.plot(op_valid["phase_min"], op_valid["humidity_pct"], color=C_PURPLE, lw=1.8, label="Local RH (%)")
     ax2_rh.set_ylabel("Relative Humidity (%)", color=C_PURPLE)
     ax2_rh.tick_params(axis="y", colors=C_PURPLE)
     ax2_rh.set_ylim(20, 92)
     ax2_rh.grid(False)
 
-    open_x = (pd.Timestamp("2026-12-21 17:49:00") - open_t0).total_seconds() / 60.0
+    open_x = (3555 - 3315) / 60.0
     ax2.axvline(open_x, color=C_SLATE, ls="-.", lw=1.2)
     ax2.text(open_x + 0.15, 20.8, "Case Opened", fontsize=8.8, fontweight="bold", color=C_SLATE)
 
     rh_min = metrics["open_immediately_shock"]["rh_spike_min_pct"]
     rh_max = metrics["open_immediately_shock"]["rh_spike_max_pct"]
-    rh_peak_x = (pd.Timestamp("2026-12-21 17:50:40") - open_t0).total_seconds() / 60.0
+    rh_peak_x = (3655 - 3315) / 60.0
     ax2_rh.annotate(
         f"RH Spiked {rh_min:.1f}% → {rh_max:.1f}%\nin ~90 s on Opening",
         xy=(rh_peak_x, rh_max),
@@ -488,7 +476,7 @@ def plot_04_dew_point_and_humidity(b12, open_df, metrics):
     h4, l4 = ax2_rh.get_legend_handles_labels()
     ax2.legend(h3 + h4, l3 + l4, loc="lower right", fontsize=8.1, ncol=2)
 
-    fig.suptitle("Ukulele Pilot Test — Dew Point Margin & Humidity Dynamics", fontsize=12.5, fontweight="bold", y=0.98)
+    fig.suptitle("Ukulele Pilot Test (ukulele_03_open_shock): Dew Point Margin & Humidity Dynamics", fontsize=12.5, fontweight="bold", y=0.98)
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(CHARTS_DIR / "04_dew_point_and_humidity_control.png", dpi=260)
     plt.close(fig)
@@ -515,7 +503,7 @@ def plot_05_calibration(cal_room_df, cal_win_df, metrics):
         ax.text(
             0.03, 0.04,
             f"NTC Avg: {st['thermistor_avg_c']:.2f} °C | DHT11 Avg: {st['dht11_avg_c']:.2f} °C\n"
-            f"Mean Offset (NTC − DHT11): +{st['avg_diff_c']:.2f} °C\n"
+            f"Mean Offset (NTC - DHT11): +{st['avg_diff_c']:.2f} °C\n"
             f"Avg RH: {st['avg_humidity_pct']:.2f}% | DHT11 OK: {st['dht11_ok_count']}/{st['samples']} ({st['dht11_ok_pct']:.1f}%)",
             transform=ax.transAxes, fontsize=8.4,
             bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=C_GRAY, alpha=0.95),
@@ -526,7 +514,7 @@ def plot_05_calibration(cal_room_df, cal_win_df, metrics):
         ax.set_ylim(*ylim)
         ax.legend(loc="upper right", fontsize=8.3)
 
-    fig.suptitle("RPi 5 + ADS7830 Calibration Baseline — NTC Thermistor vs DHT11 Response & Quantization",
+    fig.suptitle("RPi 5 + ADS7830 Calibration Baseline: NTC Thermistor vs DHT11 Response & Quantization",
                  fontsize=12.2, fontweight="bold", y=0.98)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(CHARTS_DIR / "05_thermistor_vs_dht11_calibration.png", dpi=260)
@@ -535,20 +523,21 @@ def plot_05_calibration(cal_room_df, cal_win_df, metrics):
 
 def main():
     CHARTS_DIR.mkdir(parents=True, exist_ok=True)
-    full_df = load_pilot_csv(DATA_DIR / "guitar_full_2026-12-21.csv")
-    open_df = load_pilot_csv(DATA_DIR / "guitar_open_test_2026-12-21.csv")
+    partial_df = load_ukulele_csv(DATA_DIR / "ukulele_01_partial.csv")
+    closed_df = load_ukulele_csv(DATA_DIR / "ukulele_02_closed_cycle.csv")
+    open_df = load_ukulele_csv(DATA_DIR / "ukulele_03_open_shock.csv")
     cal_room_df = load_calibration_csv(CAL_DIR / "termistor_vs_dht11.csv")
     cal_win_df = load_calibration_csv(CAL_DIR / "termistor_vs_dht11_windowsill.csv")
 
-    metrics, b12, cool_fit_slice, cool_fit, warm_fit_slice, warm_fit, open_fit_slice, open_fit = compute_metrics(
-        full_df, open_df, cal_room_df, cal_win_df
+    metrics, warm_fit_slice, warm_fit, open_fit_slice, open_fit = compute_metrics(
+        partial_df, closed_df, open_df, cal_room_df, cal_win_df
     )
     OUT_JSON.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
-    plot_01_full_timeline(b12, metrics)
-    plot_02_warming_vs_open(b12, open_df, warm_fit_slice, warm_fit, open_fit_slice, open_fit, metrics)
-    plot_03_rates_and_tau(b12, open_df, metrics)
-    plot_04_dew_point_and_humidity(b12, open_df, metrics)
+    plot_01_full_timeline(closed_df, open_df, metrics)
+    plot_02_warming_vs_open(closed_df, open_df, warm_fit_slice, warm_fit, open_fit_slice, open_fit, metrics)
+    plot_03_rates_and_tau(closed_df, open_df, metrics)
+    plot_04_dew_point_and_humidity(open_df, metrics)
     plot_05_calibration(cal_room_df, cal_win_df, metrics)
     print("Generated metrics_summary.json and 5 charts successfully.")
 

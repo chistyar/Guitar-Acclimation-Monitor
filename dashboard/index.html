@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ESP32-C3 Lab Monitor — Thermistor vs DHT11</title>
+<title>ESP32-C3 Lab Monitor - Thermistor vs DHT11</title>
 <style>
   :root {
     --bg: #0e1116;
@@ -103,28 +103,28 @@
   <div class="cards">
     <div class="card">
       <div class="label">Thermistor (GPIO4)</div>
-      <div class="val" id="vNtc" style="color:var(--ntc)">—</div>
+      <div class="val" id="vNtc" style="color:var(--ntc)"> - </div>
       <div class="sub" id="vTime">no data</div>
     </div>
     <div class="card">
       <div class="label">DHT11 (GPIO6)</div>
-      <div class="val" id="vDht" style="color:var(--dht)">—</div>
+      <div class="val" id="vDht" style="color:var(--dht)"> - </div>
       <div class="sub" id="vDhtErr">DHT11 errors: 0</div>
     </div>
     <div class="card">
       <div class="label">Delta |NTC - DHT11|</div>
-      <div class="val" id="vDiff">—</div>
+      <div class="val" id="vDiff"> - </div>
       <div class="sub" id="vThr">alert threshold: 15.0 °C</div>
     </div>
     <div class="card">
       <div class="label">Humidity (DHT11)</div>
-      <div class="val" id="vHum" style="color:var(--hum)">—</div>
+      <div class="val" id="vHum" style="color:var(--hum)"> - </div>
       <div class="sub" id="vCount">samples: 0</div>
     </div>
     <div class="card">
       <div class="label">ESP32 / LittleFS</div>
-      <div class="val" id="vRssi" style="font-size:20px">—</div>
-      <div class="sub" id="vMeta">IP: — | Free: —</div>
+      <div class="val" id="vRssi" style="font-size:20px"> - </div>
+      <div class="sub" id="vMeta">IP: - | Free:  - </div>
     </div>
   </div>
 
@@ -154,7 +154,7 @@
     <div class="panel">
       <div class="panel-head">
         <span>Alerts &amp; Events</span>
-        <span id="lastSeen" style="font-size:12px;color:var(--muted);font-weight:400">—</span>
+        <span id="lastSeen" style="font-size:12px;color:var(--muted);font-weight:400"> - </span>
       </div>
       <div id="alerts" class="alerts-list">
         <div class="alert-item"><div class="t">System</div>Waiting for first batch from ESP32…</div>
@@ -327,15 +327,15 @@ async function poll() {
       pill.className = "pill warn";
     }
 
-    $("lastSeen").textContent = st.last_seen_iso ? `last batch: ${st.last_seen_iso.slice(11)}` : "—";
+    $("lastSeen").textContent = st.last_seen_iso ? `last batch: ${st.last_seen_iso.slice(11)}` : " - ";
     $("vCount").textContent = `samples: ${d.total_samples}`;
     $("vDhtErr").textContent = `DHT11 errors: ${st.dht_err_total}`;
-    $("vRssi").textContent = st.rssi !== null ? `${st.rssi} dBm` : "—";
-    const freeKb = st.free_bytes !== null ? `${Math.round(st.free_bytes / 1024)} KB` : "—";
-    $("vMeta").textContent = `IP: ${st.device_ip || "—"} | Free: ${freeKb} | Queue: ${st.pending_remaining}`;
+    $("vRssi").textContent = st.rssi !== null ? `${st.rssi} dBm` : " - ";
+    const freeKb = st.free_bytes !== null ? `${Math.round(st.free_bytes / 1024)} KB` : " - ";
+    $("vMeta").textContent = `IP: ${st.device_ip || " - "} | Free: ${freeKb} | Queue: ${st.pending_remaining}`;
 
     if (d.latest) {
-      $("vNtc").textContent = d.latest.t_ntc !== null ? `${d.latest.t_ntc.toFixed(2)} °C` : "—";
+      $("vNtc").textContent = d.latest.t_ntc !== null ? `${d.latest.t_ntc.toFixed(2)} °C` : " - ";
       $("vDht").textContent = d.latest.t_dht !== null ? `${d.latest.t_dht.toFixed(1)} °C` : "ERR";
       $("vHum").textContent = d.latest.h !== null ? `${d.latest.h.toFixed(1)} %` : "ERR";
       $("vTime").textContent = d.latest.ts;
@@ -344,7 +344,7 @@ async function poll() {
         $("vDiff").textContent = `${absD.toFixed(2)} °C`;
         $("vDiff").style.color = absD > d.settings.diff_threshold ? "var(--bad)" : "var(--text)";
       } else {
-        $("vDiff").textContent = "—";
+        $("vDiff").textContent = " - ";
       }
     }
 
@@ -373,7 +373,7 @@ async function poll() {
 
     if (d.alerts.length > 0) {
       $("alerts").innerHTML = d.alerts.map(a =>
-        `<div class="alert-item ${a.kind}"><div class="t">${a.ts}</div><b>${a.title}</b> — ${a.message}</div>`
+        `<div class="alert-item ${a.kind}"><div class="t">${a.ts}</div><b>${a.title}</b> - ${a.message}</div>`
       ).join("");
 
       if (initializedAlerts) {

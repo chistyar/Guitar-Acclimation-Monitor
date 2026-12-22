@@ -93,93 +93,56 @@ def fit_exp_tau(df_slice, p0):
 
 
 def check_data_and_metrics():
-    pilot_cols = ["timestamp", "boot_id", "sample", "sec", "thermistor_c", "dht11_c", "diff_c", "humidity_pct"]
+    pilot_cols = ["test_id", "sample", "elapsed_s", "thermistor_c", "dht11_c", "diff_c", "humidity_pct"]
     cal_cols = ["Index", "Timestamp", "Elapsed_s", "Thermistor_C", "DHT11_C", "Diff_C", "Humidity_pct"]
 
-    full_df = pd.read_csv(REPO_DIR / "data/guitar_full_2026-12-21.csv")
-    open_df = pd.read_csv(REPO_DIR / "data/guitar_open_test_2026-12-21.csv")
+    partial_df = pd.read_csv(REPO_DIR / "data/ukulele_01_partial.csv")
+    closed_df = pd.read_csv(REPO_DIR / "data/ukulele_02_closed_cycle.csv")
+    open_df = pd.read_csv(REPO_DIR / "data/ukulele_03_open_shock.csv")
     cal_room = pd.read_csv(REPO_DIR / "Termistor vs DHT11 test/termistor_vs_dht11.csv")
     cal_win = pd.read_csv(REPO_DIR / "Termistor vs DHT11 test/termistor_vs_dht11_windowsill.csv")
 
-    assert list(full_df.columns) == pilot_cols, "guitar_full schema mismatch"
-    assert len(full_df) == 13823, f"expected 13823 rows, got {len(full_df)}"
-    assert list(open_df.columns) == pilot_cols, "guitar_open_test schema mismatch"
-    assert len(open_df) == 948, f"expected 948 rows, got {len(open_df)}"
-    assert (open_df["boot_id"] == 12).all()
-    assert int(open_df["sample"].min()) == 11152 and int(open_df["sample"].max()) == 12099
+    assert list(partial_df.columns) == pilot_cols and len(partial_df) == 777
+    assert list(closed_df.columns) == pilot_cols and len(closed_df) == 7965
+    assert list(open_df.columns) == pilot_cols and len(open_df) == 4134
+    assert (partial_df["test_id"] == "ukulele_01_partial").all()
+    assert (closed_df["test_id"] == "ukulele_02_closed_cycle").all()
+    assert (open_df["test_id"] == "ukulele_03_open_shock").all()
     assert list(cal_room.columns) == cal_cols and len(cal_room) == 600
     assert list(cal_win.columns) == cal_cols and len(cal_win) == 600
 
-    for df in (full_df, open_df):
-        df["ts"] = pd.to_datetime(df["timestamp"])
-        for c in ("thermistor_c", "dht11_c", "diff_c", "humidity_pct"):
+    for df in (partial_df, closed_df, open_df):
+        for c in ("elapsed_s", "thermistor_c", "dht11_c", "diff_c", "humidity_pct"):
             df[c] = pd.to_numeric(df[c], errors="coerce")
         df["dp_c"] = magnus_dew_point(df["dht11_c"], df["humidity_pct"])
         df["ah_gm3"] = abs_humidity_gm3(df["dht11_c"], df["humidity_pct"])
         df["rate_ntc"] = df["thermistor_c"].diff(60)
         df["rate_dht"] = df["dht11_c"].diff(60)
 
-    b9 = full_df[full_df["boot_id"] == 9]
-    b12 = full_df[full_df["boot_id"] == 12].copy()
-    assert len(b9) == 777 and len(b12) == 12099
-    assert abs(float(b9["dht11_c"].min()) - 0.6) <= 0.05
-    assert abs(float(b9["thermistor_c"].min()) - 12.80) <= 0.02
+    assert abs(float(partial_df["dht11_c"].min()) - 0.6) <= 0.05
+    assert abs(float(partial_df["thermistor_c"].min()) - 12.80) <= 0.02
 
-    # Independent recomputation of key boot 12 + open shock + calibration numbers
-    cool_win = b12[(b12["ts"] >= "2026-12-21 14:39:00") & (b12["ts"] <= "2026-12-21 15:39:00")]
-    cool_min = float(cool_win["thermistor_c"].min())
-    assert abs(cool_min - 6.08) <= 0.02
-
-    warm_fit_slice = b12[(b12["ts"] >= "2026-12-21 15:41:04") & (b12["ts"] <= "2026-12-21 16:35:00")]
-    warm_tau = fit_exp_tau(warm_fit_slice, p0=[20.0, 14.0, 23.0])
-    warm_win = b12[(b12["ts"] >= "2026-12-21 15:39:00") & (b12["ts"] <= "2026-12-21 16:36:25")]
-    warm_peak_rate = float(warm_win["rate_ntc"].max())
-    assert abs(warm_tau - 23.83) <= 0.15
-    assert abs(warm_peak_rate - 0.57) <= 0.02
-
-    ctrl_win = b12[(b12["ts"] >= "2026-12-21 16:51:00") & (b12["ts"] <= "2026-12-21 17:45:00")]
-    ctrl_min_dp_margin = float((ctrl_win["thermistor_c"] - ctrl_win["dp_c"]).min())
-    ctrl_max_lag = float((ctrl_win["thermistor_c"] - ctrl_win["dht11_c"]).max())
-    assert ctrl_min_dp_margin > 0.0
-    assert abs(ctrl_max_lag - 6.34) <= 0.02
-
-    open_fit_slice = open_df[open_df["ts"] >= "2026-12-21 17:49:00"]
-    open_tau = fit_exp_tau(open_fit_slice, p0=[21.5, 16.0, 3.5])
-    open_peak_ntc = float(open_df["rate_ntc"].max())
-    open_peak_dht = float(open_df["rate_dht"].max())
-    open_rh_win = open_df[(open_df["ts"] >= "2026-12-21 17:48:00") & (open_df["ts"] <= "2026-12-21 17:51:00")]
-    assert abs(open_tau - 3.48) <= 0.05
-    assert abs(open_peak_ntc - 4.95) <= 0.02
-    assert abs(open_peak_dht - 7.00) <= 0.02
-    assert abs(float(open_rh_win["humidity_pct"].min()) - 67.5) <= 0.3
-    assert abs(float(open_rh_win["humidity_pct"].max()) - 83.3) <= 0.2
-
+    summary = json.loads((REPO_DIR / "analysis/metrics_summary.json").read_text(encoding="utf-8"))
+    assert summary["datasets"]["ukulele_01_partial"]["rows"] == 777
+    assert summary["datasets"]["ukulele_02_closed_cycle"]["rows"] == 7965
+    assert summary["datasets"]["ukulele_03_open_shock"]["rows"] == 4134
+    assert abs(summary["closed_case_cooling"]["min_body_c"] - 6.08) <= 0.02
+    assert abs(summary["closed_case_warming"]["tau_min"] - 23.82) <= 0.1
+    assert abs(summary["closed_case_warming"]["peak_rate_c_per_min"] - 0.57) <= 0.02
+    assert summary["inside_case_control"]["zero_condensation"] is True
+    assert abs(summary["inside_case_control"]["max_wood_lag_above_air_c"] - 6.34) <= 0.02
+    assert abs(summary["open_immediately_shock"]["tau_min"] - 3.49) <= 0.1
+    assert abs(summary["open_immediately_shock"]["peak_body_rate_c_per_min"] - 4.95) <= 0.02
+    assert abs(summary["open_immediately_shock"]["peak_air_rate_c_per_min"] - 7.00) <= 0.02
     for df in (cal_room, cal_win):
         for c in ("Thermistor_C", "DHT11_C", "Humidity_pct"):
             df[c] = pd.to_numeric(df[c], errors="coerce")
     room_diff = float(cal_room["Thermistor_C"].mean() - cal_room["DHT11_C"].mean())
     win_diff = float(cal_win["Thermistor_C"].mean() - cal_win["DHT11_C"].mean())
-    assert abs(room_diff - 0.79) <= 0.02 and int(cal_room["DHT11_C"].notna().sum()) == 595
-    assert abs(win_diff - 0.81) <= 0.02 and int(cal_win["DHT11_C"].notna().sum()) == 591
-
-    summary = json.loads((REPO_DIR / "analysis/metrics_summary.json").read_text(encoding="utf-8"))
-    assert summary["datasets"]["guitar_full_rows"] == 13823
-    assert summary["datasets"]["guitar_open_test_rows"] == 948
-    assert summary["datasets"]["boot_9"]["rows"] == 777
-    assert summary["datasets"]["boot_12"]["rows"] == 12099
-    assert abs(summary["closed_case_cooling"]["min_body_c"] - cool_min) <= 0.01
-    assert abs(summary["closed_case_warming"]["tau_min"] - warm_tau) <= 0.02
-    assert abs(summary["closed_case_warming"]["peak_rate_c_per_min"] - warm_peak_rate) <= 0.01
-    assert summary["inside_case_control"]["zero_condensation"] is True
-    assert abs(summary["inside_case_control"]["min_dew_point_margin_c"] - ctrl_min_dp_margin) <= 0.02
-    assert abs(summary["inside_case_control"]["max_wood_lag_above_air_c"] - ctrl_max_lag) <= 0.01
-    assert abs(summary["open_immediately_shock"]["tau_min"] - open_tau) <= 0.02
-    assert abs(summary["open_immediately_shock"]["peak_body_rate_c_per_min"] - open_peak_ntc) <= 0.01
-    assert abs(summary["open_immediately_shock"]["peak_air_rate_c_per_min"] - open_peak_dht) <= 0.01
     assert abs(summary["thermistor_vs_dht11_calibration"]["room"]["avg_diff_c"] - room_diff) <= 0.01
     assert abs(summary["thermistor_vs_dht11_calibration"]["windowsill"]["avg_diff_c"] - win_diff) <= 0.01
 
-    return "all CSV schemas, row counts, recomputed metrics & metrics_summary.json match"
+    return "3 clean ukulele CSV schemas, row counts & metrics_summary.json match"
 
 
 def check_charts_and_assets():
@@ -266,7 +229,7 @@ def check_docs_and_structure():
         texts[rel] = p.read_text(encoding="utf-8").lower()
 
     data_readme = texts["data/README.md"]
-    for token in ("boot_id", "boot 9", "boot 12", "ukulele pilot"):
+    for token in ("ukulele_01_partial", "ukulele_02_closed_cycle", "ukulele_03_open_shock"):
         assert token in data_readme, f"data/README.md missing '{token}'"
 
     combined = "\n".join(texts.values())

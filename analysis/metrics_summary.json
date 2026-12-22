@@ -1,94 +1,72 @@
 {
-  "pilot_scope": "Ukulele Pilot Test",
+  "pilot_scope": "Ukulele Pilot Tests (Flight NUS350 DC Soprano Ukulele)",
   "datasets": {
-    "guitar_full_rows": 13823,
-    "guitar_open_test_rows": 948,
-    "boot_ids": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12
-    ],
-    "boot_9": {
+    "ukulele_01_partial": {
       "rows": 777,
-      "start": "2026-12-20 17:31:46",
-      "end": "2026-12-21 14:33:59",
+      "duration_min": 26.4,
       "min_dht11_c": 0.6,
       "min_thermistor_c": 12.8
     },
-    "boot_12": {
-      "rows": 12099,
-      "start": "2026-12-21 14:34:50",
-      "end": "2026-12-21 18:00:51"
+    "ukulele_02_closed_cycle": {
+      "rows": 7965,
+      "duration_min": 133.0
+    },
+    "ukulele_03_open_shock": {
+      "rows": 4134,
+      "duration_min": 71.1
     }
   },
   "closed_case_cooling": {
-    "window": "14:40:05 -> 15:39:00",
+    "duration_min": 58.9,
     "peak_body_c": 22.8,
-    "peak_timestamp": "2026-12-21 14:40:05",
     "min_body_c": 6.08,
-    "min_timestamp": "2026-12-21 15:39:00",
     "outside_air_median_c": 2.9,
-    "tau_min": 19.99,
-    "t_inf_c": 5.61,
-    "rmse_c": 0.1546,
+    "tau_min": 20.0,
+    "t_inf_c": 5.6,
+    "rmse_c": 0.1537,
     "fit_samples": 3520
   },
   "closed_case_warming": {
-    "fit_window": "15:41:04 -> 16:35:00",
+    "fit_duration_min": 53.9,
     "fit_samples": 3237,
-    "tau_min": 23.83,
+    "tau_min": 23.82,
     "t_inf_c": 19.73,
-    "rmse_c": 0.0582,
+    "rmse_c": 0.0584,
     "peak_rate_c_per_min": 0.57,
-    "peak_rate_timestamp": "2026-12-21 15:44:47",
     "reached_18_5c_temp_c": 18.51,
-    "reached_18_5c_timestamp": "2026-12-21 16:36:25",
     "time_to_18_5c_min": 57.42,
     "room_end_dht11_c": 20.6,
     "room_end_rh_pct": 43.7,
     "room_end_dew_point_c": 7.82,
-    "nine_min_lag_1546_ntc_mean_c": 8.9,
-    "nine_min_lag_1546_dht11_mean_c": 19.17,
-    "nine_min_lag_1546_diff_c": -10.28
+    "nine_min_lag_ntc_mean_c": 8.9,
+    "nine_min_lag_dht11_mean_c": 19.17,
+    "nine_min_lag_diff_c": -10.28
   },
   "inside_case_control": {
-    "window": "16:51:00 -> 17:45:00",
+    "duration_min": 54.0,
     "rh_min_pct": 34.7,
     "rh_max_pct": 67.0,
-    "abs_humidity_1702_1716_min_gm3": 3.59,
-    "abs_humidity_1702_1716_max_gm3": 3.73,
-    "min_dew_point_margin_c": 7.63,
+    "abs_humidity_steady_min_gm3": 3.59,
+    "abs_humidity_steady_max_gm3": 3.73,
+    "min_dew_point_margin_c": 7.68,
     "zero_condensation": true,
     "max_wood_lag_above_air_c": 6.34,
-    "max_wood_lag_timestamp": "2026-12-21 16:59:58",
     "max_wood_lag_wood_c": 15.14,
     "max_wood_lag_air_c": 8.8
   },
   "open_immediately_shock": {
-    "fit_window": "17:49:00 -> 18:00:51",
+    "fit_duration_min": 11.9,
     "fit_samples": 709,
-    "tau_min": 3.48,
+    "tau_min": 3.49,
     "t_inf_c": 21.58,
-    "rmse_c": 0.343,
+    "rmse_c": 0.3456,
     "tau_speedup_vs_closed": 6.8,
     "peak_body_rate_c_per_min": 4.95,
-    "peak_body_rate_timestamp": "2026-12-21 17:50:48",
     "body_rate_ratio_vs_closed": 8.7,
     "peak_air_rate_c_per_min": 7.0,
-    "peak_air_rate_timestamp": "2026-12-21 17:50:50",
     "rh_spike_min_pct": 67.5,
     "rh_spike_max_pct": 83.3,
-    "reached_18_5c_timestamp": "2026-12-21 17:55:06",
-    "time_to_18_5c_min": 6.1,
+    "time_to_18_5c_min": 6.12,
     "speedup_to_18_5c_vs_closed": 9.4
   },
   "thermistor_vs_dht11_calibration": {

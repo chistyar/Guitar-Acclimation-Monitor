@@ -1,6 +1,6 @@
 # Standalone v2 Offline Architecture & Indicator Logic
 
-> **Implementation Scope Notice:** `firmware/v2_indicator_reference/acclimation_logic.h` provides **reference decision math and sensor-safety logic only**—not a complete standalone v2 firmware project, Wi-Fi stack, or full WS2812B LED driver application. The Wi-Fi logger (`firmware/esp32_wifi_logger/`) and Python dashboard (`dashboard/`) were built strictly as a **lab testbench** for the pilot experiments.
+> **Implementation Scope Notice:** `firmware/v2_indicator_reference/acclimation_logic.h` provides **reference decision math and sensor-safety logic only** - not a complete standalone v2 firmware project, Wi-Fi stack, or full WS2812B LED driver application. The Wi-Fi logger (`firmware/esp32_wifi_logger/`) and Python dashboard (`dashboard/`) were built strictly as a **lab testbench** for the pilot experiments.
 
 ---
 
@@ -8,7 +8,7 @@
 
 A guitar case indicator does not need Wi-Fi, a phone app, or cloud telemetry to answer the one question a guitarist actually has after coming inside from the cold:
 
-> **"Is it safe to open my case right now—or will opening it cause condensation or thermal shock?"**
+> **"Is it safe to open my case right now - or will opening it cause condensation or thermal shock?"**
 
 Moving from the v1 continuous lab logger to the v2 standalone offline architecture solves two hardware problems identified during prototyping:
 1. **Eliminates `+2..3 °C` Self-Heating:** Continuous Wi-Fi/CPU operation warms the ESP32-C3 SuperMini PCB and nearby air sensor. Deep sleep keeps average dissipation negligible so ambient `T_room` is not biased.
@@ -77,7 +77,7 @@ Before any dew-point or delta calculation runs, `evaluateAcclimation()` checks:
 
 | LED State | Reason Enum | Condition | Physical Meaning |
 |---|---|---|---|
-| **RED** *(Fail-Safe)* | `REASON_SENSOR_ERROR` | `NaN`, non-finite, or `RH <= 0%` / `RH > 100%` | Sensor fault or disconnected lead — do not assume safe |
+| **RED** *(Fail-Safe)* | `REASON_SENSOR_ERROR` | `NaN`, non-finite, or `RH <= 0%` / `RH > 100%` | Sensor fault or disconnected lead - do not assume safe |
 | **RED** *(Do Not Open)* | `REASON_CONDENSATION_RISK` | `T_wood - T_dew <= 2.0 °C` | Wood is at or near room dew point; opening invites moisture condensation |
 | **RED** *(Do Not Open)* | `REASON_THERMAL_SHOCK` | `|T_room - T_wood| > 5.0 °C` | Opening now causes rapid surface warming/expansion gradient |
 | **YELLOW** *(Wait / Caution)* | `REASON_MODERATE_DELTA` | `2.0 °C < |T_room - T_wood| <= 5.0 °C` | Above dew point, but instrument is still acclimating |
