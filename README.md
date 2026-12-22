@@ -16,7 +16,7 @@ When a cold acoustic instrument comes inside from winter air (`~2.9 °C`) into a
 
 ## Ukulele Pilot Test Results (`boot 12`, ~3.4 h)
 
-> **Important Scope Label:** All thermal curves and metrics below come from the **Ukulele Pilot Test** (`boot_id = 12`, `12,099` 1 Hz samples across `~3.4 h` in `data/guitar_full_2026-12-21.csv` and `948` samples across `~16 min` in `data/guitar_open_test_2026-12-21.csv`). A comparison test on a **full-size acoustic guitar** is planned next (see [Ukulele vs. Guitar](#ukulele-vs-guitar-next-test-placeholder)).
+> **Important Scope Label:** All thermal curves and metrics below come from the **Ukulele Pilot Test** on a [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate African Sapele top/back/sides, Okoume neck, Walnut fretboard/bridge, inside its included padded gig bag; `boot_id = 12`, `12,099` 1 Hz samples across `~3.4 h` in `data/guitar_full_2026-12-21.csv` and `948` samples across `~16 min` in `data/guitar_open_test_2026-12-21.csv`). A comparison test on a **full-size acoustic guitar** is planned next (see [Ukulele vs. Guitar](#ukulele-vs-guitar-next-test-placeholder)).
 
 ### Key Verified Findings (`analysis/metrics_summary.json`)
 
@@ -49,7 +49,7 @@ All pilot metrics above are from the **ukulele pilot test**. Because a full-size
 
 | Metric | Ukulele Pilot (`boot 12`) | Full-Size Acoustic Guitar Test | Expected Difference / Notes |
 |---|---|---|---|
-| Instrument & Case | Ukulele in padded case | *TBD — Full-size acoustic guitar* | Higher wood thermal mass & larger enclosed air volume |
+| Instrument & Case | [Flight NUS350 DC Soprano Ukulele](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate Sapele, padded gig bag) | *TBD — Full-size acoustic guitar* | Higher wood thermal mass & larger enclosed air volume |
 | Closed-Case Cooling `τ_cool` | `19.99 min` *(free 3-param fit)* | *TBD (Friday dataset)* | Larger body/case expected to yield slower `τ_cool` |
 | Closed-Case Warming `τ_closed` | `23.83 min` (`RMSE = 0.058 °C`) | *TBD (Friday dataset)* | Longer safe equilibration window expected |
 | Open-Immediately `τ_open` | `3.48 min` (`6.8×` faster) | *TBD (Friday dataset)* | Direct room convection vs. soundboard/back thermal mass |

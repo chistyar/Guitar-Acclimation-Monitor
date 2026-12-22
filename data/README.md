@@ -1,6 +1,6 @@
 # Experimental Datasets (Ukulele Pilot Test)
 
-> **Important Scope Note:** All thermal acclimation datasets in this folder were recorded during the **Ukulele Pilot Test** (ukulele body inside a padded case). A full-size acoustic guitar comparison test is scheduled separately and will be documented in a later update.
+> **Important Scope Note:** All thermal acclimation datasets in this folder were recorded during the **Ukulele Pilot Test** on a [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate African Sapele top/back/sides, Okoume neck, Walnut fretboard/bridge, inside its included padded gig bag). A full-size acoustic guitar comparison test is scheduled separately and will be documented in a later update.
 
 ## Files
 
