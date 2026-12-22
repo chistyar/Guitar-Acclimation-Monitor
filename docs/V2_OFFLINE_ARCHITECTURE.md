@@ -20,7 +20,7 @@ Moving from the v1 continuous lab logger to the v2 standalone offline architectu
 
 | Function | Pin / Interface | Component | Role in v2 |
 |---|---|---|---|
-| Wood Surface Temperature (`T_wood`) | `GPIO4` (ADC1) | 10k NTC Thermistor (`R0 = 10 kΩ`, `B = 3950`) + `10 kΩ` divider (`3.3 V`) | Non-adhesive nitro-safe contact measurement on instrument body |
+| Wood Surface Temperature (`T_wood`) | `GPIO4` (ADC1) | 10k NTC Thermistor (`R0 = 10 kΩ`, `B = 3950`) + `10 kΩ` divider (1% metal film; `9,850 Ω` measured on pilot rig) | Non-adhesive nitro-safe contact measurement on instrument body |
 | External Room Temp & RH (`T_room`, `RH_room`) | `GPIO6` (or I2C in v2) | External temp/RH sensor (`DHT11` in v1; `SHT30`/`SHT40` recommended in v2) | Measures outside-case room air to compute room dew point & `ΔT` |
 | Status Display | Single-wire data pin | **3× Addressable WS2812B LEDs** | Replaces burned-out common-cathode RGB LED with clear multi-LED Red/Yellow/Green + humidity readout |
 

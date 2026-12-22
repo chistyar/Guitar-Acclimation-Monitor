@@ -21,7 +21,7 @@ Complete list of instruments, sensors, microcontrollers, and wiring used across 
 
 ### Stage 2: Ukulele Pilot Testbench (`data/ukulele_*.csv`)
 - **MCU:** `ESP32-C3 SuperMini` (`4 MB` flash, onboard `12-bit` ADC with `analogReadMilliVolts()` calibration, `WiFi.setTxPower(WIFI_POWER_8_5dBm)` for stable RF link)
-- **Wood Contact Sensor:** 10k NTC thermistor (`R0 = 10,000 Ω`, `B = 3950 K`) on `GPIO4` (`ADC1`) with measured **`9,850 Ω`** divider (`32x` oversampling per reading; firmware updated from `10,000 Ω` after measuring the physical resistor)
+- **Wood Contact Sensor:** 10k NTC thermistor (`R0 = 10,000 Ω`, `B = 3950 K`) on `GPIO4` (`ADC1`) with measured **`9,850 Ω`** divider (`32x` oversampling per reading; pilot CSVs were logged with `10,000 Ω` nominal, a `~0.3 °C` calibration shift; firmware updated afterwards)
 - **Ambient / Inside-Case Sensor:** `DHT11` on `GPIO6` with `10 kΩ` pull-up to `3.3 V`
 - **Status LED:** Onboard blue LED (`GPIO8`, active-LOW; pulses `80 ms` per sample, blinks `5 Hz` on filesystem error or low flash). The original breadboard 4-pin common-cathode RGB LED burned out during bench testing.
 - **Storage & Telemetry:** Onboard `LittleFS` (`~1.44 MB` partition, immediate `flush`/`close` backup + `/queue.csv` retry queue) with 1 Hz HTTP POST telemetry to `dashboard/server.py` (used strictly as a lab testbench instead of the burned-out RGB LED)

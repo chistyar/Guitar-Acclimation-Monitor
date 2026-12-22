@@ -38,7 +38,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 | Component | Stage 1 (Calibration) | Stage 2 (Pilot Testbench) | Target v2 (Product design) |
 |---|---|---|---|
 | **Host / MCU** | Raspberry Pi 5 + `ADS7830` | `ESP32-C3 SuperMini` (`12-bit` ADC) | `?` |
-| **Wood Sensor** | `10k NTC` (`B = 3950`, `9,850 Ω` div.) | `10k NTC` (`GPIO4`, `9,850Ω` div.) | `10k NTC` (non-adhesive felt/silicone mount) |
+| **Wood Sensor** | `10k NTC` (`B = 3950`, `9,850 Ω` div.) | `10k NTC` (`GPIO4`, `9,850 Ω` div.; pilot CSVs logged with `10,000 Ω`, `~0.3 °C` shift) | `10k NTC` (non-adhesive felt/silicone mount) |
 | **Air / RH Sensor** | `DHT11` | `DHT11` | `SHT30` / `SHT40` (I2C) |
 | **Indicator / Log** | CSV / XLSX | Onboard LED (`GPIO8`) + `LittleFS` + lab Wi-Fi | `3x WS2812B` LEDs (no Wi-Fi) |
 | **Instrument** | Bench air (room & windowsill) | [Flight NUS350 DC Soprano Ukulele](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/)<br>Full-size acoustic guitar (planned) | --- |
@@ -77,11 +77,12 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 | Phase | Duration | Body (`T`) | `τ` | Peak Rate | Air RH (Start -> End) | Peak RH | Finding |
 |---|---:|---:|---:|---:|---:|---:|---|
 | **1. Closed Cooling** (`closed_cycle`) | `~59 min` | `22.8 -> 6.1 °C` | `20.0 min` | - | `36.8% -> 91.5%` | `91.5%` | Wood drops below `7.8 °C` dew point |
-| **2. Closed Warming** (`closed_cycle`) | `~57 min` | `6.1 -> 18.5 °C` | `23.8 min` | `+0.6 °C/min` | `91.5% -> 43.6%` | `91.6%` | Gentle buffer; `57 min` to `18.5 °C` |
-| **3. Inside Control** (`open_shock_cycle`) | `~54 min` | `19.4 -> 6.2 °C` | - | - | `41.9% -> 67.0%` | `67.0%` | Sealed cold case: zero condensation |
-| **4. Open Shock** (`open_shock_cycle`) | `~12 min` | `5.9 -> 21.1 °C` | **`3.5 min`** | **`+5.0 °C/min`** | `67.8% -> 41.6%` | **`83.3%`** | **`8.7×` harsher**; RH spikes at opening |
+| **2. Closed Warming** (`closed_cycle`) | `~57 min` | `6.1 -> 18.5 °C` | `23.8 min` | `+0.6 °C/min` | `91.5% -> 43.6%` | `91.6%` | Gentle buffer; `57.9 min` to `|ΔT| <= 2.0 °C`* |
+| **3. Inside Control** (`open_shock_cycle`) | `~54 min` | `19.4 -> 6.2 °C` | - | - | `41.9% -> 67.0%` | `67.0%` | Sealed cold case: `+7.68 °C` dew margin |
+| **4. Open Shock** (`open_shock_cycle`) | `~12 min` | `5.9 -> 21.1 °C` | **`3.5 min`** | **`+5.0 °C/min`** | `67.8% -> 41.6%` | **`83.3%`** | **`8.7×` harsher**; `+1.12 °C` dew margin (risk) |
 
-> **Main comparison:** Opening early is **`6.8×` faster** (`τ: 23.8 -> 3.5 min`) and **`8.7×` harsher** (`+0.6 -> +5.0 °C/min`). Inside the sealed cold case, absolute humidity held steady at **`3.59-3.73 g/m³`** (zero condensation), whereas opening spiked local RH **`67.5% -> 83.3%`** in `~90 s`. Exact values are in [`metrics_summary.json`](analysis/metrics_summary.json).
+> **Main comparison:** Opening early is **`6.8×` faster by `τ`** (`23.8 -> 3.5 min`), **`5.3×` faster to `|ΔT| <= 2.0 °C`** (`11.0 min` vs. `57.9 min`, accounting for warmer room air `23.0 °C` vs. `20.6 °C`), and **`8.7×` harsher** (`+0.6 -> +5.0 °C/min`). Inside the sealed cold case, absolute humidity held steady at **`3.59-3.73 g/m³`** (dew margin `>= +7.68 °C`), whereas opening dropped the margin to **`+1.12 °C`** (**condensation risk** inside the `+2.0 °C` alert zone, not confirmed liquid droplets) and spiked local RH **`67.5% -> 83.3%`** in `~90 s`. Exact values are in [`metrics_summary.json`](analysis/metrics_summary.json).  
+> *Calibration sensitivity: subtracting the `~0.8 °C` Stage 1 offset from the NTC reading leaves `|ΔT| = 2.14 °C` at the end of the `70.7 min` closed-warming record (would not hit `GREEN` yet).*
 
 ### Experimental Figures
 
@@ -95,7 +96,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 *Fig. 4. 1-minute rolling heating rate (`dT/dt`) and fitted exponential time constants (`τ`).*
 
 ![Fig. 5: Dew Point Margin and Humidity Control](charts/04_dew_point_and_humidity_control.png)  
-*Fig. 5. Top: sealed cold case keeps wood above dew point (zero condensation). Bottom: opening triggers an immediate local RH spike.*
+*Fig. 5. Top: sealed cold case keeps wood at least `+7.68 °C` above dew point. Bottom: opening triggers an immediate local RH spike (`+1.12 °C` min dew margin = condensation risk).*
 
 > **Dataset details & schema:** [`README.md`](data/README.md) · **Metrics JSON:** [`metrics_summary.json`](analysis/metrics_summary.json)
 
@@ -111,7 +112,7 @@ All Stage 2 data above comes from a **laminate soprano ukulele**. A full-size ac
 | **Closed Warming `τ_closed`** | `23.82 min` | *TBD* |
 | **Open Shock `τ_open`** | `3.49 min` (`6.8×` faster) | *TBD* |
 | **Peak Body Rate (`Closed` vs. `Open`)** | `+0.57` vs. `+4.95 °C/min` (`8.7×`) | *TBD* |
-| **Time to `18.5 °C` (`Closed` vs. `Open`)** | `57.42 min` vs. `6.12 min` | *TBD* |
+| **Time to `|ΔT| <= 2.0 °C` (`Closed` vs. `Open`)** | `57.9 min` vs. `11.0 min` (`5.3×`)* | *TBD* |
 
 ---
 
@@ -119,10 +120,10 @@ All Stage 2 data above comes from a **laminate soprano ukulele**. A full-size ac
 
 | Reddit Claim (`r/AcousticGuitar`, `1ymfx9d`) | Measured Result (Ukulele Pilot) | Verdict |
 |---|---|---|
-| *"Cases provide no thermal protection"* (`BarbersBasement`) | Closed case cut peak heating rate **`8.7×`** and raised `τ` **`6.8×`** | **Refuted** |
-| *"Temp equalizes in a few / 20 minutes"* (`Gavtoon`, `TheTurtleCub`) | Reached `18.5 °C` in **`57.42 min`** (closed), not 20 min | **Refuted** |
-| *"Open when the case feels warm"* (`rogue_jackalope`) | After `~9 min` indoors, air was `19.17 °C` while wood was `8.90 °C` (`-10.28 °C` lag) | **Refuted** |
-| *"Cold closed cases cause condensation / poly never checks"* (`speakingseriously`) | Inside closed case: steady `3.59-3.73 g/m³` (**zero condensation**). Opening spiked local RH **`67.5% -> 83.3%`** | **Nuanced** (condensation hits on early opening) |
+| *"Cases provide no thermal protection"* (`BarbersBasement`) | Closed case cut peak heating rate **`8.7×`** and raised `τ` **`6.8×`** | **Not supported in this pilot** |
+| *"Temp equalizes in a few / 20 minutes"* (`Gavtoon`, `TheTurtleCub`) | Reached `|ΔT| <= 2.0 °C` in **`57.9 min`** (closed), not 20 min | **Not supported in this pilot** |
+| *"Open when the case feels warm"* (`rogue_jackalope`) | After `~9 min` indoors, air was `19.17 °C` while wood was `8.90 °C` (`-10.28 °C` lag) | **Not supported in this pilot** |
+| *"Cold closed cases cause condensation / poly never checks"* (`speakingseriously`) | Inside closed case: steady `3.59-3.73 g/m³` (`+7.68 °C` margin). Opening dropped margin to **`+1.12 °C`** (condensation risk) and spiked RH **`67.5% -> 83.3%`** | **Nuanced** (risk spikes on early opening) |
 
 > **Full community analysis:** [`docs/COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)
 
@@ -185,6 +186,6 @@ Guitar-Acclimation-Monitor/
 Full Devpost copy is ready in [`docs/DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md).
 
 - [ ] **Friday's full-size acoustic guitar dataset** to complete the Stage 3 `Ukulele vs. Guitar` table.
-- [ ] **Real prototype photos & short demo video** for the Devpost gallery.
-- [ ] **Final v2 enclosure, battery cell, and PCB details** (plus optional Fritzing Schematic/PCB PNG exports).
+- [ ] **KiCad PCB design** for the standalone v2 offline indicator (`3x WS2812B` + deep sleep + `SHT30/40`), since the breadboard RGB LED burned out on the pilot prototype.
+- [ ] **Real prototype photos & short demo video** (up to 3 min) for the Devpost gallery.
 - [ ] **Devpost form fields** (author handle, track/category, cover image, live URL).
