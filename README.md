@@ -17,7 +17,7 @@ Replaces cold-weather waiting guesswork with direct wood temperature, thermal gr
 | **[`Thermistor vs DHT11 test`](Thermistor%20vs%20DHT11%20test/)** | Stage 1 calibration experiment (RPi 5 + `Thermistor with ADS7830` vs `DHT11`, CSV/XLSX) |
 | **[`README.md`](data/README.md)** | Stage 2 cleaned datasets (`ukulele_01_partial_cycle`, `ukulele_02_closed_cycle`, `ukulele_03_open_shock_cycle`) |
 | **[`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)** | [Reddit `r/AcousticGuitar`](https://www.reddit.com/r/AcousticGuitar/comments/1ymfx9d/comment/19u9ltd39ptpf/) (7.8K views, 37 comments) vs. data |
-| **[`V2_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)** | Target offline deep-sleep v2 design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
+| **[`V2_OFFLINE_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)** | Target offline deep-sleep v2 design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
 | **[`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md)** | Ready-to-paste GenHacks Devpost write-up & checklist |
 
 ---
@@ -125,13 +125,13 @@ All Stage 2 data above comes from a **laminate soprano ukulele**. A full-size ac
 | *"Open when the case feels warm"* (`rogue_jackalope`) | After `~9 min` indoors, air was `19.17 °C` while wood was `8.90 °C` (`-10.28 °C` lag) | **Not supported in this pilot** |
 | *"Cold closed cases cause condensation / poly never checks"* (`speakingseriously`) | Inside closed case: steady `3.59-3.73 g/m³` (`+7.68 °C` margin). Opening dropped margin to **`+1.12 °C`** (condensation risk) and spiked RH **`67.5% -> 83.3%`** | **Nuanced** (risk spikes on early opening) |
 
-> **Full community analysis:** [`docs/COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)
+> **Full community analysis:** [`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)
 
 ---
 
 ## 7. Target v2 Offline Device & Engineering Caveats
 
-Target standalone device (`~$3-5` bare electronics; battery, enclosure, and PCB separate) uses **reference decision logic only** in [`firmware/v2_indicator_reference/acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h):
+Target standalone device (`~$3-5` bare electronics; battery, enclosure, and PCB separate) uses **reference decision logic only** in [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h):
 
 | LED | Condition | Meaning |
 |---|---|---|
@@ -139,14 +139,14 @@ Target standalone device (`~$3-5` bare electronics; battery, enclosure, and PCB 
 | **YELLOW** | `2.0 °C < |ΔT| <= 5.0 °C` OR room RH outside `35-65%` | Still acclimating or humidity advisory |
 | **GREEN** | `|ΔT| <= 2.0 °C`, `T_wood > T_dew + 2.0 °C`, RH `35-65%` | Safe to open |
 
-**Key hardware lessons from prototyping** (details in [`docs/HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md)):
+**Key hardware lessons from prototyping** (details in [`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md)):
 - `3.3 V` LDO short during early breadboarding; **burned-out RGB LED** -> pivot to `3x WS2812B` in v2.
 - `ESP32-C3 SuperMini` required `WiFi.setTxPower(WIFI_POWER_8_5dBm)` for stable lab telemetry (not needed offline in v2).
 - Continuous Wi-Fi caused power-bank auto-shutoff and `+2-3 °C` self-heating -> solved by **deep sleep** in v2.
 - `DHT11` (`±2 °C / ±5% RH`) limits dew-point accuracy -> upgrade to **`SHT30`/`SHT40`** in v2.
 - **Nitro-safe mounting:** never tape/glue directly onto nitrocellulose lacquer; use a felt/silicone clip.
 
-> **Architecture details:** [`docs/V2_OFFLINE_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)
+> **Architecture details:** [`V2_OFFLINE_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)
 
 ---
 
@@ -183,7 +183,7 @@ Guitar-Acclimation-Monitor/
 
 ## 9. Remaining Items (Checklist)
 
-Full Devpost copy is ready in [`docs/DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md).
+Full Devpost copy is ready in [`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md).
 
 - [ ] **Friday's full-size acoustic guitar dataset** to complete the Stage 3 `Ukulele vs. Guitar` table.
 - [ ] **KiCad PCB design** for the standalone v2 offline indicator (`3x WS2812B` + deep sleep + `SHT30/40`), since the breadboard RGB LED burned out on the pilot prototype.

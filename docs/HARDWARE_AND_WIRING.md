@@ -21,7 +21,7 @@
 
 ## 2. Breadboard Prototypes & Exact Pinouts
 
-Editable Fritzing source file containing both breadboard layouts: [`../assets/GuitarAcclimator.fzz`](../assets/GuitarAcclimator.fzz) *(open with [Fritzing](https://fritzing.org/))*.
+Editable Fritzing source file containing both breadboard layouts: [`GuitarAcclimator.fzz`](../assets/GuitarAcclimator.fzz) *(open with [Fritzing](https://fritzing.org/))*.
 
 ### 2.1 Stage 1 - Raspberry Pi 5 + ADS7830 + DHT11 Calibration Rig
 

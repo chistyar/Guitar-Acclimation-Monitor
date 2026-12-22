@@ -28,7 +28,7 @@ Complete list of instruments, sensors, microcontrollers, and wiring used across 
 
 ![ESP32-C3 SuperMini Breadboard Prototype](../assets/breadboard_esp32c3_prototype.jpg)
 
-Editable Fritzing project file for both rigs: [`../assets/GuitarAcclimator.fzz`](../assets/GuitarAcclimator.fzz).
+Editable Fritzing project file for both rigs: [`GuitarAcclimator.fzz`](../assets/GuitarAcclimator.fzz).
 
 ## 3. Target Standalone Offline Build (v2)
 - **MCU:** `ESP32-C3 SuperMini` running in **deep sleep** (eliminates continuous `+2..3 °C` self-heating and power-bank auto-shutoff)
@@ -36,7 +36,7 @@ Editable Fritzing project file for both rigs: [`../assets/GuitarAcclimator.fzz`]
 - **Room Sensor:** `SHT30` / `SHT40` (I2C, `±0.2 °C / ±2% RH` typical) replacing `DHT11`
 - **Indicator:** **3x addressable `WS2812B` LEDs** (Red / Yellow / Green + humidity warning)
 - **Power:** Direct Li-ion / LiPo or LiFePO4 battery (no USB power bank)
-- **Software:** Reference decision logic only in [`../firmware/v2_indicator_reference/acclimation_logic.h`](../firmware/v2_indicator_reference/acclimation_logic.h) (no Wi-Fi, no app, no cloud)
+- **Software:** Reference decision logic only in [`acclimation_logic.h`](../firmware/v2_indicator_reference/acclimation_logic.h) (no Wi-Fi, no app, no cloud)
 
 ## 4. Test Conditions Summary
 
