@@ -23,7 +23,7 @@
 
 ### 2.1 Stage 1 — Raspberry Pi 5 + ADS7830 + DHT11 Calibration Rig
 
-Before building the ESP32-C3 logger, we ran simultaneous 20-minute room and windowsill calibration tests (`Termistor vs DHT11 test/`) to verify contact NTC smoothness and response against DHT11 quantization and dropped reads.
+Before building the ESP32-C3 logger, I ran simultaneous 20-minute room and windowsill calibration tests (`Termistor vs DHT11 test/`) to verify contact NTC smoothness and response against DHT11 quantization and dropped reads.
 
 ![Raspberry Pi 5 + ADS7830 + DHT11 Breadboard Diagram](../assets/breadboard_rpi_ads7830_dht11.jpg)
 
@@ -69,13 +69,13 @@ Many vintage and high-end acoustic guitars (and some boutique instruments) use *
 
 ## 4. Honest Engineering Challenges & Caveats
 
-We hit several real hardware and thermal issues while building and testing the pilot rig. Documenting them openly is essential for anyone reproducing or iterating on this design:
+I hit several real hardware and thermal issues while building and testing the pilot rig. Documenting them openly is essential for anyone reproducing or iterating on this design:
 
 1. **3.3V LDO Short During Early Prototyping:**
    - An early breadboard wiring mistake shorted the `3.3 V` rail regulated by the onboard LDO. Always verify rail continuity with a multimeter before plugging in USB-C or a battery, and keep exposed NTC leads heat-shrunk so they cannot short against metal case latches or strings.
 2. **Burned-Out Common-Cathode RGB LED -> Wi-Fi Testbench Pivot & 3× WS2812B in v2:**
-   - The single 4-pin common-cathode RGB LED shown on the left side of the ESP32-C3 breadboard diagram burned out on the bench. Rather than stopping the **2026-12-21** experiments, we pivoted to `firmware/esp32_wifi_logger/` + `dashboard/` (`localhost:8080`) purely as a **lab testbench** to observe live readings and record 1 Hz CSV logs.
-   - For standalone **v2**, we replace the discrete 4-pin RGB LED with **3× addressable WS2812B LEDs** on a single data line—giving separate, unmistakable Red/Yellow/Green acclimation + humidity indication with built-in current control.
+   - The single 4-pin common-cathode RGB LED shown on the left side of the ESP32-C3 breadboard diagram burned out on the bench. Rather than stopping the **2026-12-21** experiments, I pivoted to `firmware/esp32_wifi_logger/` + `dashboard/` (`localhost:8080`) purely as a **lab testbench** to observe live readings and record 1 Hz CSV logs.
+   - For standalone **v2**, I replace the discrete 4-pin RGB LED with **3× addressable WS2812B LEDs** on a single data line—giving separate, unmistakable Red/Yellow/Green acclimation + humidity indication with built-in current control.
 3. **ESP32-C3 SuperMini Wi-Fi `WIFI_POWER_8_5dBm` Fix:**
    - On the ESP32-C3 SuperMini, default maximum Wi-Fi TX power frequently triggers RF brownouts, poor antenna coupling, and association drops on compact boards. In `firmware/esp32_wifi_logger/esp32_wifi_logger.ino`, capping TX power via `WiFi.setTxPower(WIFI_POWER_8_5dBm)` stabilized the lab telemetry link across the 3.5-hour `boot 12` run.
    - *(Note: The target standalone v2 device does not need Wi-Fi at all.)*

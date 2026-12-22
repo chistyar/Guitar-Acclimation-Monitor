@@ -13,7 +13,7 @@ Ready-to-paste project story for **GenHacks on Devpost**, plus a concrete checkl
 *An offline ~$3–5 DIY case indicator that replaces cold-weather guesswork with real-time wood temperature, thermal gradient, and dew-point math.*
 
 ### Inspiration
-Bring an acoustic guitar inside from winter air (`~3 °C`) into a heated room (`~20.6 °C`) and open the case too early, and warm indoor moisture immediately meets freezing wood—triggering condensation, rapid swelling/shrinkage gradients, and finish checking on nitrocellulose lacquer. On `r/AcousticGuitar` (`1ymfx9d`, 7.8K views, 37 comments), players fiercely debate whether to wait 15 minutes, 2 hours, or not at all, because nobody can actually *see* the temperature of the wood inside a closed padded case. We set out to build a **$3–5 standalone, completely offline case indicator** that tells you with a single glance—**Red / Yellow / Green**—when it is physically safe to uncase your instrument.
+Bring an acoustic guitar inside from winter air (`~3 °C`) into a heated room (`~20.6 °C`) and open the case too early, and warm indoor moisture immediately meets freezing wood—triggering condensation, rapid swelling/shrinkage gradients, and finish checking on nitrocellulose lacquer. On `r/AcousticGuitar` (`1ymfx9d`, 7.8K views, 37 comments), players fiercely debate whether to wait 15 minutes, 2 hours, or not at all, because nobody can actually *see* the temperature of the wood inside a closed padded case. I set out to build a **$3–5 standalone, completely offline case indicator** that tells you with a single glance—**Red / Yellow / Green**—when it is physically safe to uncase your instrument.
 
 ### What It Does
 - **Non-adhesive wood contact sensing:** Reads acoustic body temperature (`T_wood`) via a 10k NTC thermistor (`B = 3950`) on `GPIO4` inside a nitrocellulose-safe, non-adhesive felt/silicone mount.
@@ -23,26 +23,26 @@ Bring an acoustic guitar inside from winter air (`~3 °C`) into a heated room (`
   - **YELLOW:** Moderate gradient (`2.0 °C < |ΔT| <= 5.0 °C`) or room humidity outside the safe `35–65% RH` band (`40–55%` ideal).
   - **GREEN:** Thermally equilibrated (`|ΔT| <= 2.0 °C`), safely above dew point, and safe room humidity.
 
-### How We Built It
-1. **Sensor Calibration Baseline (`Termistor vs DHT11 test/`):** Before touching an instrument, we ran two 20-minute comparison tests (600 samples @ 2 s) on a **Raspberry Pi 5 + ADS7830 I2C ADC + DHT11**, proving that the 10k NTC tracked smoothly without `0.1 °C` step quantization or dropped reads (`99.2%` room / `98.5%` windowsill DHT11 read success; `+0.79 °C` / `+0.81 °C` mean offset).
-2. **ESP32-C3 Lab Testbench & `2026-12-21` Ukulele Pilot (`boot 12`):** When our breadboard common-cathode RGB LED burned out, we built a temporary **Wi-Fi + Python `localhost:8080` lab testbench** (`firmware/esp32_wifi_logger/` + `dashboard/`) to stream 1 Hz telemetry into CSVs (`13,823` total rows; `12,099` rows in `boot 12`).
-3. **Empirical Verification (`analysis/analyze_and_plot.py`):** Using `pandas`, `numpy`, and `scipy.optimize.curve_fit`, we quantified closed-case cooling (`6.08 °C` min, below `7.82 °C` room dew point), closed-case warming (`τ = 23.83 min`, `RMSE = 0.058 °C`, `+0.57 °C/min` peak, `57.42 min` to `18.5 °C`), inside-case sealed control (`3.59–3.73 g/m³` steady absolute humidity, zero condensation), and open-immediately thermal shock (`τ = 3.48 min`, `6.8×` faster; `+4.95 °C/min` body heating, `8.7×` harsher; `RH 67.5% -> 83.3%` spike in ~90s).
+### How I Built It
+1. **Sensor Calibration Baseline (`Termistor vs DHT11 test/`):** Before touching an instrument, I ran two 20-minute comparison tests (600 samples @ 2 s) on a **Raspberry Pi 5 + ADS7830 I2C ADC + DHT11**, proving that the 10k NTC tracked smoothly without `0.1 °C` step quantization or dropped reads (`99.2%` room / `98.5%` windowsill DHT11 read success; `+0.79 °C` / `+0.81 °C` mean offset).
+2. **ESP32-C3 Lab Testbench & `2026-12-21` Ukulele Pilot (`boot 12`):** When my breadboard common-cathode RGB LED burned out, I built a temporary **Wi-Fi + Python `localhost:8080` lab testbench** (`firmware/esp32_wifi_logger/` + `dashboard/`) to stream 1 Hz telemetry into CSVs (`13,823` total rows; `12,099` rows in `boot 12`).
+3. **Empirical Verification (`analysis/analyze_and_plot.py`):** Using `pandas`, `numpy`, and `scipy.optimize.curve_fit`, I quantified closed-case cooling (`6.08 °C` min, below `7.82 °C` room dew point), closed-case warming (`τ = 23.83 min`, `RMSE = 0.058 °C`, `+0.57 °C/min` peak, `57.42 min` to `18.5 °C`), inside-case sealed control (`3.59–3.73 g/m³` steady absolute humidity, zero condensation), and open-immediately thermal shock (`τ = 3.48 min`, `6.8×` faster; `+4.95 °C/min` body heating, `8.7×` harsher; `RH 67.5% -> 83.3%` spike in ~90s).
 4. **Standalone v2 Reference Architecture:** Defined the deep-sleep offline v2 design (`docs/V2_OFFLINE_ARCHITECTURE.md`) and fail-safe C/C++ decision header (`firmware/v2_indicator_reference/acclimation_logic.h`).
 
-### Challenges We Ran Into
+### Challenges I Ran Into
 - **3.3V LDO short** during early breadboard wiring.
-- **Burned-out common-cathode RGB LED**, which forced our pivot to the Wi-Fi + `localhost` lab testbench and led to choosing **3× WS2812B** LEDs for v2.
+- **Burned-out common-cathode RGB LED**, which forced my pivot to the Wi-Fi + `localhost` lab testbench and led to choosing **3× WS2812B** LEDs for v2.
 - **ESP32-C3 SuperMini Wi-Fi brownouts**, fixed in the lab logger with `WiFi.setTxPower(WIFI_POWER_8_5dBm)`.
 - **Power-bank auto-shutoff & `+2..3 °C` continuous self-heating**, solved in the v2 architecture via **ESP32-C3 deep sleep**.
 - **DHT11 quantization, `±2 °C / ±5% RH` accuracy, and dropped reads**, motivating an upgrade to **SHT30/SHT40** in v2.
 - **Finish safety:** Designing a strictly **non-adhesive** thermistor mount so nothing ever touches nitrocellulose lacquer.
 
-### Accomplishments That We're Proud Of
+### Accomplishments That I'm Proud Of
 - **Empirical proof over internet folklore:** Captured 12,099 1 Hz samples (`boot 12`) showing a **`6.8×` time-constant collapse** and **`8.7×` steeper heating rate** when opening a cold case early, plus direct inside-case proof that keeping the case closed causes **zero condensation**.
 - **$3–5 bare-electronics BOM** that any guitarist can build without cloud accounts or apps.
 - **Fail-safe-by-design reference logic** that maps any sensor error or NaN reading to `RED`.
 
-### What We Learned
+### What I Learned
 - Exterior room air temperature lies: 9 minutes after coming inside, room air read `19.17 °C` while the ukulele inside the closed case was still `8.90 °C` (`-10.28 °C` lag).
 - Sealed cold cases maintain steady absolute humidity (`3.59–3.73 g/m³`) and protect the instrument; condensation risk happens *at the moment of premature opening* (`RH 67.5% -> 83.3%` in ~90 s).
 
@@ -59,5 +59,5 @@ Before finalizing the **GenHacks Devpost** submission (and updating the repo aft
 - [ ] **Friday's Full-Size Acoustic Guitar Dataset:** Run the same closed-cooling -> closed-warming -> open-shock test on a full-size acoustic guitar and populate the `Ukulele vs Guitar` comparison table in `README.md`.
 - [ ] **Physical Build Photos & Demo Video:** Real photos of the breadboard / prototype mounted in a guitar case (plus a short Devpost demo video showing the sensor reaction or dashboard/LED readout).
 - [ ] **Final Enclosure, Battery & PCB Details:** Exact battery cell chosen for the standalone v2 deep-sleep unit (e.g., LiPo/LiFePO4 capacity) and enclosure/clip CAD or photos if applicable.
-- [ ] **Devpost Submission Form Fields:** Team member handles, hackathon track/category selection, cover thumbnail image, and final public Devpost project URL.
+- [ ] **Devpost Submission Form Fields:** Author handle, hackathon track/category selection, cover thumbnail image, and final public Devpost project URL.
 - [ ] **Optional Standalone v2 Full Sketch:** If you decide to flash and video-demo the full standalone v2 firmware (deep sleep + SHT30/SHT40 + WS2812B driver wrapping `firmware/v2_indicator_reference/acclimation_logic.h`), add it in a follow-up commit after testing on hardware.

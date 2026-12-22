@@ -2,7 +2,7 @@
 
 **An offline, standalone ~$3–5 DIY guitar-case indicator that replaces cold-weather waiting guesswork with real-time wood temperature, thermal gradient, and dew-point safety.**
 
-> **Target Product vs. Lab Testbench:** The target Guitar Acclimation Monitor is a **completely offline, standalone indicator** inside your instrument case (Red / Yellow / Green LEDs—no Wi-Fi, no phone app, no cloud). During the **2026-12-21 Ukulele Pilot Test**, our breadboard common-cathode RGB LED burned out, so we temporarily built a **Wi-Fi + Python `localhost` dashboard** (`firmware/esp32_wifi_logger/` + `dashboard/`) strictly as a **lab testbench** to observe live telemetry and log 1 Hz CSV data.
+> **Target Product vs. Lab Testbench:** The target Guitar Acclimation Monitor is a **completely offline, standalone indicator** inside your instrument case (Red / Yellow / Green LEDs—no Wi-Fi, no phone app, no cloud). During the **2026-12-21 Ukulele Pilot Test**, my breadboard common-cathode RGB LED burned out, so I temporarily built a **Wi-Fi + Python `localhost` dashboard** (`firmware/esp32_wifi_logger/` + `dashboard/`) strictly as a **lab testbench** to observe live telemetry and log 1 Hz CSV data.
 
 ---
 
@@ -60,7 +60,7 @@ All `2026-12-21` metrics above are from the **ukulele pilot test**. Because a fu
 
 ## Core Baseline: `Termistor vs DHT11 test/` Purpose & Findings
 
-Before building the ESP32-C3 logger, we preserved the standalone **`Termistor vs DHT11 test/`** experiment (Raspberry Pi 5 + `ADS7830` 8-bit I2C ADC at `0x4B` + Linux IIO `DHT11` on `GPIO17`) as part of the project core. Its purpose was to prove whether an inexpensive 10k NTC contact thermistor could respond faster and more smoothly than a digital DHT11 without step lag or dropped packets.
+Before building the ESP32-C3 logger, I preserved the standalone **`Termistor vs DHT11 test/`** experiment (Raspberry Pi 5 + `ADS7830` 8-bit I2C ADC at `0x4B` + Linux IIO `DHT11` on `GPIO17`) as part of the project core. Its purpose was to prove whether an inexpensive 10k NTC contact thermistor could respond faster and more smoothly than a digital DHT11 without step lag or dropped packets.
 
 | Baseline Test (20 min, 600 samples @ 2 s) | NTC Avg | DHT11 Avg | Mean Offset (NTC − DHT11) | Avg RH | DHT11 Read Success |
 |---|---:|---:|---:|---:|---:|
@@ -101,7 +101,7 @@ The target v2 indicator runs **completely offline** on an ESP32-C3 SuperMini usi
 
 ## Community Research (`r/AcousticGuitar`, Post `1ymfx9d`)
 
-We analyzed Reddit thread **`1ymfx9d`** on `r/AcousticGuitar` (**7.8K views, 37 comments**) and tested common claims against `boot 12` data in [`docs/COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md):
+I analyzed Reddit thread **`1ymfx9d`** on `r/AcousticGuitar` (**7.8K views, 37 comments**) and tested common claims against `boot 12` data in [`docs/COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md):
 - **Addressing skepticism (`speakingseriously`, `TheTurtleCub`):** Even if modern poly finishes resist checking, opening early inflicts an **`8.7×` steeper heating rate** (`+4.95 °C/min` body, `+7.00 °C/min` air) and spikes local RH **`67.5% -> 83.3%`** on exposed bare interior bracing, fretboard, and hardware.
 - **Addressing player misconceptions (`BarbersBasement`, `Gavtoon`, `rogue_jackalope`):** Exterior room air (`19.17 °C` at `15:46`) lies about closed-case wood temperature (`8.90 °C`, `-10.28 °C` lag), and keeping a cold case closed keeps inside absolute humidity steady (`3.59–3.73 g/m³`) with **zero condensation**.
 
@@ -152,4 +152,4 @@ Full Devpost submission copy is ready in [`docs/DEVPOST_SUBMISSION.md`](docs/DEV
 - [ ] **Friday's full-size acoustic guitar dataset** (`τ_closed`, `τ_open`, peak `dT/dt`, time to `18.5 °C`) to fill the `Ukulele vs. Guitar` table.
 - [ ] **Real physical build photos & short demo video** of the breadboard / case-mounted prototype for the Devpost gallery.
 - [ ] **Final enclosure, battery cell, and PCB details** for the standalone v2 build.
-- [ ] **Devpost form fields** (team handles, hackathon track/category, cover image, live Devpost URL).
+- [ ] **Devpost form fields** (author handle, hackathon track/category, cover image, live Devpost URL).
