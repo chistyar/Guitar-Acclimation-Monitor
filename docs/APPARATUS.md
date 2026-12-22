@@ -28,6 +28,8 @@ Complete list of instruments, sensors, microcontrollers, and wiring used across 
 
 ![ESP32-C3 SuperMini Breadboard Prototype](../assets/breadboard_esp32c3_prototype.jpg)
 
+Editable Fritzing project file for both rigs: [`../assets/GuitarAcclimator.fzz`](../assets/GuitarAcclimator.fzz).
+
 ## 3. Target Standalone Offline Build (v2)
 - **MCU:** `ESP32-C3 SuperMini` running in **deep sleep** (eliminates continuous `+2..3 °C` self-heating and power-bank auto-shutoff)
 - **Contact Sensor:** 10k NTC thermistor (`B = 3950 K`) on `GPIO4` inside a **non-adhesive**, nitrocellulose-safe felt or silicone mount

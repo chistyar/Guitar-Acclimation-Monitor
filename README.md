@@ -77,7 +77,7 @@ Before building the ESP32-C3 logger, I preserved the standalone **`Termistor vs 
 
 - **Bare-Electronics BOM (~$3–5):** ESP32-C3 SuperMini, 10k NTC thermistor (`B = 3950`), `10 kΩ` resistor divider (`GPIO4`), external temp/RH sensor (`GPIO6` - DHT11 in v1 pilot, SHT30/SHT40 in v2), and 3× addressable WS2812B LEDs in v2. *(Battery, enclosure, and PCB are separate.)*
 - **Apparatus & Test Setup:** Complete list of instruments, sensors, measured resistor values, and rigs in [`docs/APPARATUS.md`](docs/APPARATUS.md).
-- **Breadboard Photos & Exact Pinouts:** Documented in [`docs/HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md) with both diagrams (`assets/breadboard_rpi_ads7830_dht11.jpg` and `assets/breadboard_esp32c3_prototype.jpg`).
+- **Breadboard Photos, Fritzing Source & Exact Pinouts:** Documented in [`docs/HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md) with both diagrams (`assets/breadboard_rpi_ads7830_dht11.jpg`, `assets/breadboard_esp32c3_prototype.jpg`) and the editable Fritzing project [`assets/GuitarAcclimator.fzz`](assets/GuitarAcclimator.fzz).
 - **Nitrocellulose-Safe Mount:** Never tape or glue a thermistor onto nitro lacquer; use a non-adhesive felt or silicone clip.
 - **Honest Engineering Caveats** (full details in [`docs/HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md)):
   1. Early **3.3V LDO short** during breadboard assembly.

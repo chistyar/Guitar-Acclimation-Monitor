@@ -21,6 +21,8 @@
 
 ## 2. Breadboard Prototypes & Exact Pinouts
 
+Editable Fritzing source file containing both breadboard layouts: [`../assets/GuitarAcclimator.fzz`](../assets/GuitarAcclimator.fzz) *(open with [Fritzing](https://fritzing.org/))*.
+
 ### 2.1 Stage 1 - Raspberry Pi 5 + ADS7830 + DHT11 Calibration Rig
 
 Before building the ESP32-C3 logger, I ran simultaneous 20-minute room and windowsill calibration tests (`Termistor vs DHT11 test/`) to verify contact NTC smoothness and response against DHT11 quantization and dropped reads.
