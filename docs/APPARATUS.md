@@ -12,8 +12,8 @@ Complete list of instruments, sensors, microcontrollers, and wiring used across 
 ## 2. Measurement Rigs
 
 ### Stage 1: Calibration Baseline (`Thermistor vs DHT11 test/`)
-- **Host:** Raspberry Pi 5 running Debian / Raspberry Pi OS
-- **ADC:** Adafruit `ADS7830` 8-bit I2C ADC (bus `1`, address `0x4B`, single-ended channel `A0` / command `0x84`)
+- **Host:** Raspberry Pi 5 running Raspberry Pi OS
+- **ADC:**  `ADS7830` 8-bit I2C ADC 
 - **Thermistor:** 10k NTC (`R0 = 10,000 Ω` at `25 °C`, `B = 3950 K`), voltage divider with measured fixed resistor **`9,850 Ω`** (`3.3 V -> 9,850 Ω -> A0 -> NTC -> GND`)
 - **Ambient Sensor:** `DHT11` on `GPIO17` with `10 kΩ` pull-up to `3.3 V`, read via Linux kernel IIO driver (`dtoverlay=dht11,gpiopin=17`, `/sys/bus/iio/devices/iio:device0`)
 
@@ -24,7 +24,7 @@ Complete list of instruments, sensors, microcontrollers, and wiring used across 
 - **Wood Contact Sensor:** 10k NTC thermistor (`R0 = 10,000 Ω`, `B = 3950 K`) on `GPIO4` (`ADC1`) with measured **`9,850 Ω`** divider (`32x` oversampling per reading; pilot CSVs were logged with `10,000 Ω` nominal, a `~0.3 °C` calibration shift; firmware updated afterwards)
 - **Ambient / Inside-Case Sensor:** `DHT11` on `GPIO6` with `10 kΩ` pull-up to `3.3 V`
 - **Status LED:** Onboard blue LED (`GPIO8`, active-LOW; pulses `80 ms` per sample, blinks `5 Hz` on filesystem error or low flash). The original breadboard 4-pin common-cathode RGB LED burned out during bench testing.
-- **Storage & Telemetry:** Onboard `LittleFS` (`~1.44 MB` partition, immediate `flush`/`close` backup + `/queue.csv` retry queue) with 1 Hz HTTP POST telemetry to `dashboard/server.py` (used strictly as a lab testbench instead of the burned-out RGB LED)
+- **Storage & Telemetry:** Onboard `LittleFS`  with 1 Hz HTTP POST telemetry to `dashboard/server.py` (used strictly as a lab testbench instead of the burned-out RGB LED)
 
 ![ESP32-C3 SuperMini Breadboard Prototype](../assets/breadboard_esp32c3_prototype.jpg)
 
