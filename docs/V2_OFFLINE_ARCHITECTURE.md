@@ -1,0 +1,87 @@
+# Standalone v2 Offline Architecture & Indicator Logic
+
+> **Implementation Scope Notice:** `firmware/v2_indicator_reference/acclimation_logic.h` provides **reference decision math and sensor-safety logic only**—not a complete standalone v2 firmware project, Wi-Fi stack, or full WS2812B LED driver application. The Wi-Fi logger (`firmware/esp32_wifi_logger/`) and Python dashboard (`dashboard/`) were built strictly as a **lab testbench** for the `2026-12-21` experiments.
+
+---
+
+## 1. Why Offline & Why Deep Sleep?
+
+A guitar case indicator does not need Wi-Fi, a phone app, or cloud telemetry to answer the one question a guitarist actually has after coming inside from the cold:
+
+> **"Is it safe to open my case right now—or will opening it cause condensation or thermal shock?"**
+
+Moving from the v1 continuous lab logger to the v2 standalone offline architecture solves two hardware problems identified during prototyping:
+1. **Eliminates `+2..3 °C` Self-Heating:** Continuous Wi-Fi/CPU operation warms the ESP32-C3 SuperMini PCB and nearby air sensor. Deep sleep keeps average dissipation negligible so ambient `T_room` is not biased.
+2. **Eliminates Power-Bank Auto-Shutoff & Extends Battery Life:** Instead of relying on USB power banks (which shut off below minimum load thresholds), v2 runs from a direct battery supply with **deep-sleep wake cycles** (periodic timer wake or physical wake button when checking the case).
+
+---
+
+## 2. Target v2 Hardware Mapping
+
+| Function | Pin / Interface | Component | Role in v2 |
+|---|---|---|---|
+| Wood Surface Temperature (`T_wood`) | `GPIO4` (ADC1) | 10k NTC Thermistor (`R0 = 10 kΩ`, `B = 3950`) + `10 kΩ` divider (`3.3 V`) | Non-adhesive nitro-safe contact measurement on instrument body |
+| External Room Temp & RH (`T_room`, `RH_room`) | `GPIO6` (or I2C in v2) | External temp/RH sensor (`DHT11` in v1; `SHT30`/`SHT40` recommended in v2) | Measures outside-case room air to compute room dew point & `ΔT` |
+| Status Display | Single-wire data pin | **3× Addressable WS2812B LEDs** | Replaces burned-out common-cathode RGB LED with clear multi-LED Red/Yellow/Green + humidity readout |
+
+---
+
+## 3. Deep-Sleep Wake Cycle (Target v2 Flow)
+
+```text
+  [Deep Sleep]  (microamps; zero self-heating)
+       │
+       ├──► Wake (button press to check case OR periodic timer)
+       │
+       ├──► Read GPIO4 ADC (oversampled mV) -> ntcCelsius() -> T_wood
+       ├──► Read external room sensor       -> T_room, RH_room
+       │
+       ├──► evaluateAcclimation(T_wood, T_room, RH_room)
+       │      ├── Guard 1: Invalid / NaN / RH out of (0, 100] -> RED (REASON_SENSOR_ERROR)
+       │      ├── Dew Point: Magnus-Tetens T_dew
+       │      ├── Guard 2: T_wood <= T_dew + 2.0 °C         -> RED (REASON_CONDENSATION_RISK)
+       │      ├── Guard 3: |T_room - T_wood| > 5.0 °C        -> RED (REASON_THERMAL_SHOCK)
+       │      ├── Guard 4: 2.0 °C < |T_room - T_wood| <= 5°C -> YELLOW (REASON_MODERATE_DELTA)
+       │      ├── Guard 5: RH_room < 35% or RH_room > 65%    -> YELLOW (REASON_HUMIDITY_BAND)
+       │      └── Otherwise                                  -> GREEN (REASON_SAFE)
+       │
+       ├──► Drive 3× WS2812B LEDs for brief viewing window (e.g., 5–10 s)
+       │
+       └──► Enter Deep Sleep
+```
+
+---
+
+## 4. Mathematical & Safety Logic (`acclimation_logic.h`)
+
+### 4.1 Fail-Safe Input Validation (Executed First)
+Before any dew-point or delta calculation runs, `evaluateAcclimation()` checks:
+```c
+!isfinite(t_wood) || !isfinite(t_room) || !isfinite(rh_room) || rh_room <= 0.0f || rh_room > 100.0f
+```
+- `ntcCelsius()` also returns `NAN` if the ADC voltage hits open-circuit or short-circuit rails (`mv <= 10.0f || mv >= vcc_mv - 10.0f`).
+- Any disconnected wire, bad DHT11/SHT checksum, or out-of-range reading immediately returns `LED_RED` with `REASON_SENSOR_ERROR`. **A broken sensor can never fail open to `GREEN`.**
+
+### 4.2 Steinhart-Hart B-Parameter Thermistor Conversion
+- **Formula origin:** Standard Steinhart-Hart simplified B-parameter equation for NTC thermistors (`R0 = 10000 Ω`, `B = 3950 K`, `T0 = 298.15 K`, `R_fixed = 10000 Ω` at `3300 mV`):
+  - `R_ntc = R_fixed * (mv / (vcc_mv - mv))`
+  - `1 / T_K = (1 / T0) + ln(R_ntc / R0) / B`
+
+### 4.3 Magnus-Tetens Room Dew Point
+- **Formula origin:** Magnus-Tetens saturation vapor pressure approximation using the Alduchov & Eskridge (1996) coefficients (`a = 17.625`, `b = 243.04 °C`):
+  - `gamma = ln(RH_room / 100) + (a * T_room) / (b + T_room)`
+  - `T_dew = (b * gamma) / (a - gamma)`
+- Computed from **external room air** (`T_room`, `RH_room`), because warm indoor air rushing into a newly opened case is what condenses on cold lacquer and bare braces.
+
+### 4.4 Red / Yellow / Green Decision Table
+
+| LED State | Reason Enum | Condition | Physical Meaning |
+|---|---|---|---|
+| **RED** *(Fail-Safe)* | `REASON_SENSOR_ERROR` | `NaN`, non-finite, or `RH <= 0%` / `RH > 100%` | Sensor fault or disconnected lead — do not assume safe |
+| **RED** *(Do Not Open)* | `REASON_CONDENSATION_RISK` | `T_wood - T_dew <= 2.0 °C` | Wood is at or near room dew point; opening invites moisture condensation |
+| **RED** *(Do Not Open)* | `REASON_THERMAL_SHOCK` | `|T_room - T_wood| > 5.0 °C` | Opening now causes rapid surface warming/expansion gradient |
+| **YELLOW** *(Wait / Caution)* | `REASON_MODERATE_DELTA` | `2.0 °C < |T_room - T_wood| <= 5.0 °C` | Above dew point, but instrument is still acclimating |
+| **YELLOW** *(Humidity Advisory)* | `REASON_HUMIDITY_BAND` | `RH_room < 35%` or `RH_room > 65%` | Thermal delta is safe (`<= 2.0 °C`), but room humidity is outside safe acoustic range (`40–55%` ideal) |
+| **GREEN** *(Safe to Open)* | `REASON_SAFE` | `|T_room - T_wood| <= 2.0 °C` AND `T_wood > T_dew + 2.0 °C` AND `35% <= RH_room <= 65%` | Instrument is thermally equilibrated and safe to uncase |
+
+*(See `firmware/v2_indicator_reference/acclimation_logic.h` for the exact C/C++ reference implementation.)*

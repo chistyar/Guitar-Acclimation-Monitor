@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32-C3 Lab Monitor — Thermistor vs DHT11</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --border: #262c36;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --ntc: #ff7b72;
+    --dht: #58a6ff;
+    --hum: #3fb950;
+    --warn: #d29922;
+    --bad: #f85149;
+    --ok: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+  }
+  .title { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .pill {
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: #2b313a; color: var(--muted);
+  }
+  .pill.ok { background: rgba(63,185,80,.18); color: var(--ok); }
+  .pill.bad { background: rgba(248,81,73,.18); color: var(--bad); }
+  .pill.warn { background: rgba(210,153,34,.18); color: var(--warn); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, a.btn {
+    background: #21262d; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; text-decoration: none;
+  }
+  button:hover, a.btn:hover { background: #2d333b; }
+  button.primary { background: #1f6feb; border-color: #388bfd; }
+  button.danger { color: var(--bad); }
+  #banner {
+    display: none; padding: 12px 16px; border-radius: 10px; font-weight: 600; font-size: 14px;
+    background: rgba(248,81,73,.15); border: 1px solid var(--bad); color: #ffb4ae;
+  }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  .card .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .card .val { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  .panel-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 10px; font-size: 14px; font-weight: 600;
+  }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  canvas { width: 100%; height: 270px; display: block; }
+  canvas.small { height: 160px; }
+  .row-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  @media (max-width: 860px) { .row-grid { grid-template-columns: 1fr; } }
+  .alerts-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .alert-item {
+    font-size: 12.5px; padding: 8px 10px; border-radius: 8px;
+    background: #0e1116; border-left: 3px solid var(--muted);
+  }
+  .alert-item.temp_diff, .alert-item.disconnect { border-left-color: var(--bad); }
+  .alert-item.connect { border-left-color: var(--ok); }
+  .alert-item .t { color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+  .settings { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; color: var(--muted); }
+  .settings input {
+    width: 72px; background: #0e1116; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <span>ESP32-C3 Lab Monitor</span>
+      <span id="connPill" class="pill warn">Waiting for ESP32…</span>
+    </div>
+    <div class="actions">
+      <button id="notifBtn" class="primary">Enable notifications</button>
+      <a class="btn" href="/api/csv">Download CSV</a>
+      <button id="clearBtn" class="danger">Clear log</button>
+    </div>
+  </header>
+
+  <div id="banner"></div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="label">Thermistor (GPIO4)</div>
+      <div class="val" id="vNtc" style="color:var(--ntc)">—</div>
+      <div class="sub" id="vTime">no data</div>
+    </div>
+    <div class="card">
+      <div class="label">DHT11 (GPIO6)</div>
+      <div class="val" id="vDht" style="color:var(--dht)">—</div>
+      <div class="sub" id="vDhtErr">DHT11 errors: 0</div>
+    </div>
+    <div class="card">
+      <div class="label">Delta |NTC - DHT11|</div>
+      <div class="val" id="vDiff">—</div>
+      <div class="sub" id="vThr">alert threshold: 15.0 °C</div>
+    </div>
+    <div class="card">
+      <div class="label">Humidity (DHT11)</div>
+      <div class="val" id="vHum" style="color:var(--hum)">—</div>
+      <div class="sub" id="vCount">samples: 0</div>
+    </div>
+    <div class="card">
+      <div class="label">ESP32 / LittleFS</div>
+      <div class="val" id="vRssi" style="font-size:20px">—</div>
+      <div class="sub" id="vMeta">IP: — | Free: —</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span>Temperature (°C)</span>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--ntc)"></span>Thermistor</span>
+        <span><span class="dot" style="background:var(--dht)"></span>DHT11</span>
+      </div>
+    </div>
+    <canvas id="tempChart"></canvas>
+  </div>
+
+  <div class="row-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <span>Delta |NTC - DHT11| (°C)</span>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--warn)"></span>|ΔT|</span>
+          <span><span class="dot" style="background:var(--bad)"></span>Threshold</span>
+        </div>
+      </div>
+      <canvas id="diffChart" class="small"></canvas>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span>Alerts &amp; Events</span>
+        <span id="lastSeen" style="font-size:12px;color:var(--muted);font-weight:400">—</span>
+      </div>
+      <div id="alerts" class="alerts-list">
+        <div class="alert-item"><div class="t">System</div>Waiting for first batch from ESP32…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel settings">
+    <label>Delta threshold (°C): <input id="inThr" type="number" step="0.5" min="0.5" value="15"></label>
+    <label>Offline timeout (s): <input id="inTimeout" type="number" step="5" min="10" value="45"></label>
+    <button id="saveSettings">Save</button>
+    <span style="margin-left:auto">Batch endpoint: <code id="batchUrl">http://YOUR_PC_LOCAL_IP:8080/api/batch</code></span>
+  </div>
+</div>
+
+<script>
+let lastAlertId = 0;
+let initializedAlerts = false;
+const $ = id => document.getElementById(id);
+
+$("batchUrl").textContent = window.location.origin + "/api/batch";
+
+function pushBrowserNotification(title, body) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification(title, { body }); } catch (_) {}
+  }
+}
+
+$("notifBtn").onclick = async () => {
+  if (!("Notification" in window)) {
+    alert("Browser notifications are not supported.");
+    return;
+  }
+  const res = await Notification.requestPermission();
+  $("notifBtn").textContent = res === "granted" ? "Notifications enabled" : "Notifications blocked";
+};
+
+if ("Notification" in window && Notification.permission === "granted") {
+  $("notifBtn").textContent = "Notifications enabled";
+}
+
+$("saveSettings").onclick = async () => {
+  await fetch("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      diff_threshold: parseFloat($("inThr").value),
+      offline_timeout: parseFloat($("inTimeout").value),
+    }),
+  });
+  poll();
+};
+
+$("clearBtn").onclick = async () => {
+  if (!confirm("Clear current chart and data.csv on the host?")) return;
+  await fetch("/api/clear", { method: "POST", body: "{}" });
+  lastAlertId = 0;
+  poll();
+};
+
+// Render responsive HiDPI line charts directly onto HTML5 canvas.
+function drawLineChart(canvasId, seriesList, labels, yOverride = null, refLine = null) {
+  const c = $(canvasId);
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(300, Math.floor(rect.width * dpr));
+  c.height = Math.max(140, Math.floor(rect.height * dpr));
+  const ctx = c.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  const pad = { l: 48, r: 16, t: 12, b: 24 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  ctx.clearRect(0, 0, W, H);
+
+  let vals = [];
+  for (const s of seriesList) {
+    for (const v of s.data) if (v !== null && Number.isFinite(v)) vals.push(v);
+  }
+  if (refLine !== null) vals.push(refLine.value);
+  if (vals.length === 0) {
+    ctx.fillStyle = "#8b949e";
+    ctx.font = "13px system-ui";
+    ctx.fillText("No data yet", pad.l + 10, pad.t + ph / 2);
+    return;
+  }
+
+  let ymin = yOverride ? yOverride[0] : Math.min(...vals);
+  let ymax = yOverride ? yOverride[1] : Math.max(...vals);
+  if (ymax - ymin < 1) { ymin -= 0.5; ymax += 0.5; }
+  else if (!yOverride) {
+    const m = (ymax - ymin) * 0.1;
+    ymin -= m; ymax += m;
+  }
+
+  const xAt = (i, n) => n <= 1 ? pad.l + pw / 2 : pad.l + (i / (n - 1)) * pw;
+  const yAt = v => pad.t + ph - ((v - ymin) / (ymax - ymin)) * ph;
+
+  ctx.strokeStyle = "#262c36";
+  ctx.fillStyle = "#8b949e";
+  ctx.font = "11px system-ui";
+  ctx.lineWidth = 1;
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++) {
+    const v = ymin + (i / ticks) * (ymax - ymin);
+    const y = yAt(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillText(v.toFixed(1), pad.l - 6, y + 4);
+  }
+
+  const n = labels.length;
+  if (n > 0) {
+    ctx.textAlign = "left";
+    ctx.fillText(labels[0].slice(11), pad.l, H - 6);
+    if (n > 2) {
+      ctx.textAlign = "center";
+      ctx.fillText(labels[Math.floor(n / 2)].slice(11), pad.l + pw / 2, H - 6);
+    }
+    ctx.textAlign = "right";
+    ctx.fillText(labels[n - 1].slice(11), W - pad.r, H - 6);
+  }
+
+  if (refLine !== null) {
+    const ry = yAt(refLine.value);
+    ctx.save();
+    ctx.strokeStyle = refLine.color;
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, ry); ctx.lineTo(W - pad.r, ry); ctx.stroke();
+    ctx.restore();
+  }
+
+  for (const s of seriesList) {
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < s.data.length; i++) {
+      const v = s.data[i];
+      if (v === null || !Number.isFinite(v)) { started = false; continue; }
+      const x = xAt(i, s.data.length), y = yAt(v);
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/api/data");
+    const d = await res.json();
+    const st = d.state;
+
+    if (document.activeElement !== $("inThr")) $("inThr").value = d.settings.diff_threshold;
+    if (document.activeElement !== $("inTimeout")) $("inTimeout").value = d.settings.offline_timeout;
+    $("vThr").textContent = `alert threshold: ${d.settings.diff_threshold.toFixed(1)} °C`;
+
+    const pill = $("connPill");
+    if (st.connected) {
+      pill.textContent = `Connected (${st.last_seen_age_s ?? 0} s ago)`;
+      pill.className = "pill ok";
+    } else if (st.ever_connected) {
+      pill.textContent = `Disconnected (${st.last_seen_age_s ?? "?"} s)`;
+      pill.className = "pill bad";
+    } else {
+      pill.textContent = "Waiting for ESP32…";
+      pill.className = "pill warn";
+    }
+
+    $("lastSeen").textContent = st.last_seen_iso ? `last batch: ${st.last_seen_iso.slice(11)}` : "—";
+    $("vCount").textContent = `samples: ${d.total_samples}`;
+    $("vDhtErr").textContent = `DHT11 errors: ${st.dht_err_total}`;
+    $("vRssi").textContent = st.rssi !== null ? `${st.rssi} dBm` : "—";
+    const freeKb = st.free_bytes !== null ? `${Math.round(st.free_bytes / 1024)} KB` : "—";
+    $("vMeta").textContent = `IP: ${st.device_ip || "—"} | Free: ${freeKb} | Queue: ${st.pending_remaining}`;
+
+    if (d.latest) {
+      $("vNtc").textContent = d.latest.t_ntc !== null ? `${d.latest.t_ntc.toFixed(2)} °C` : "—";
+      $("vDht").textContent = d.latest.t_dht !== null ? `${d.latest.t_dht.toFixed(1)} °C` : "ERR";
+      $("vHum").textContent = d.latest.h !== null ? `${d.latest.h.toFixed(1)} %` : "ERR";
+      $("vTime").textContent = d.latest.ts;
+      if (d.latest.diff !== null) {
+        const absD = Math.abs(d.latest.diff);
+        $("vDiff").textContent = `${absD.toFixed(2)} °C`;
+        $("vDiff").style.color = absD > d.settings.diff_threshold ? "var(--bad)" : "var(--text)";
+      } else {
+        $("vDiff").textContent = "—";
+      }
+    }
+
+    const banner = $("banner");
+    if (st.diff_alert_active) {
+      banner.style.display = "block";
+      banner.textContent = `WARNING: |Thermistor - DHT11| exceeded ${d.settings.diff_threshold.toFixed(1)} °C!`;
+    } else if (st.ever_connected && !st.connected) {
+      banner.style.display = "block";
+      banner.textContent = `WARNING: ESP32 connection lost (${st.last_seen_age_s} s without data). Samples remain queued in LittleFS.`;
+    } else {
+      banner.style.display = "none";
+    }
+
+    const labels = d.samples.map(s => s.ts);
+    drawLineChart("tempChart", [
+      { color: "#ff7b72", data: d.samples.map(s => s.t_ntc) },
+      { color: "#58a6ff", data: d.samples.map(s => s.t_dht) },
+    ], labels);
+
+    const diffs = d.samples.map(s => s.diff !== null ? Math.abs(s.diff) : null);
+    drawLineChart("diffChart", [
+      { color: "#d29922", data: diffs },
+    ], labels, [0, Math.max(d.settings.diff_threshold + 2, ...(diffs.filter(x => x !== null)))],
+      { value: d.settings.diff_threshold, color: "#f85149" });
+
+    if (d.alerts.length > 0) {
+      $("alerts").innerHTML = d.alerts.map(a =>
+        `<div class="alert-item ${a.kind}"><div class="t">${a.ts}</div><b>${a.title}</b> — ${a.message}</div>`
+      ).join("");
+
+      if (initializedAlerts) {
+        for (const a of [...d.alerts].reverse()) {
+          if (a.id > lastAlertId) {
+            pushBrowserNotification(a.title, a.message);
+            lastAlertId = a.id;
+          }
+        }
+      } else {
+        lastAlertId = d.alerts[0].id;
+        initializedAlerts = true;
+      }
+    } else {
+      initializedAlerts = true;
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+window.addEventListener("resize", poll);
+poll();
+setInterval(poll, 1000);
+</script>
+</body>
+</html>
