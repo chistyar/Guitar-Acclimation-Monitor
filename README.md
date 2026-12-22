@@ -58,7 +58,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 
 > `DHT11` may output errors due to a slow internal refresh cycle and fragile single-wire timing.
 
-**Result:** Across a `~3.8 °C` temperature shift (room vs. windowsill), the `10k NTC` thermistor and `DHT11` maintained a steady **`~0.8 °C` offset** (`+0.79 °C` room, `+0.81 °C` windowsill). The `B = 3950` curve tracks consistently, while the `DHT11` shows `0.1 °C` step quantization and `0.8-1.5%` read errors.
+**Result:** Across a `~3.8 °C` temperature shift (room vs. windowsill), the `10k NTC` thermistor and `DHT11` maintained a steady **`~0.8 °C` offset** (`+0.79 °C` room, `+0.81 °C` windowsill). 
 
 ![Fig. 1: Stage 1 Sensor Calibration](charts/05_thermistor_vs_dht11_calibration.png)  
 *Fig. 1. Stage 1 baseline (`Thermistor vs DHT11 test/`): smooth NTC response vs. stepped DHT11 output and read errors.*
@@ -81,7 +81,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 | **3. Inside Control** (`open_shock_cycle`) | `~54 min` | `19.4 -> 6.2 °C` | - | - | `41.9% -> 67.0%` | `67.0%` | Sealed cold case: zero condensation |
 | **4. Open Shock** (`open_shock_cycle`) | `~12 min` | `5.9 -> 21.1 °C` | **`3.5 min`** | **`+5.0 °C/min`** | `67.8% -> 41.6%` | **`83.3%`** | **`8.7×` harsher**; RH spikes at opening |
 
-> **Main comparison:** Opening early is **`6.8×` faster** (`τ: 23.8 -> 3.5 min`) and **`8.7×` harsher** (`+0.6 -> +5.0 °C/min`). Inside the sealed cold case, absolute humidity held steady at **`3.59-3.73 g/m³`** (zero condensation), whereas opening spiked local RH **`67.5% -> 83.3%`** in `~90 s`. Exact values are in [`analysis/metrics_summary.json`](analysis/metrics_summary.json).
+> **Main comparison:** Opening early is **`6.8×` faster** (`τ: 23.8 -> 3.5 min`) and **`8.7×` harsher** (`+0.6 -> +5.0 °C/min`). Inside the sealed cold case, absolute humidity held steady at **`3.59-3.73 g/m³`** (zero condensation), whereas opening spiked local RH **`67.5% -> 83.3%`** in `~90 s`. Exact values are in [`metrics_summary.json`](analysis/metrics_summary.json).
 
 ### Experimental Figures
 
