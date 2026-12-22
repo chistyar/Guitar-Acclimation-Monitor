@@ -16,7 +16,7 @@ Replaces cold-weather waiting guesswork with direct wood temperature, thermal gr
 | **[`GuitarAcclimator.fzz`](assets/GuitarAcclimator.fzz)** | Editable Fritzing project file (both breadboard layouts) |
 | **[`Thermistor vs DHT11 test`](Thermistor%20vs%20DHT11%20test/)** | Stage 1 calibration experiment (RPi 5 + `Thermistor with ADS7830` vs `DHT11`, CSV/XLSX) |
 | **[`README.md`](data/README.md)** | Stage 2 cleaned datasets (`ukulele_01_partial_cycle`, `ukulele_02_closed_cycle`, `ukulele_03_open_shock_cycle`) |
-| **[`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)** | Reddit `r/AcousticGuitar` (7.8K views, 37 comments) vs. data |
+| **[`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)** | [Reddit `r/AcousticGuitar`](https://www.reddit.com/r/AcousticGuitar/comments/1ymfx9d/comment/19u9ltd39ptpf/) (7.8K views, 37 comments) vs. data |
 | **[`V2_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)** | Target offline deep-sleep v2 design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
 | **[`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md)** | Ready-to-paste GenHacks Devpost write-up & checklist |
 
@@ -24,7 +24,7 @@ Replaces cold-weather waiting guesswork with direct wood temperature, thermal gr
 
 ## 1. Objective & Hypothesis
 
-Bringing a cold acoustic instrument into a warm room risks **condensation** and **thermal shock**. On Reddit `r/AcousticGuitar`, players claim:
+Bringing a cold acoustic instrument into a warm room risks **condensation** and **thermal shock**. On [Reddit `r/AcousticGuitar`](https://www.reddit.com/r/AcousticGuitar/comments/1ymfx9d/comment/19u9ltd39ptpf/), players claim:
  - padded cases do not insulate.
  - equalization takes ~20 min.
  - touching the outside of the case is enough.
@@ -118,7 +118,7 @@ All Stage 2 data above comes from a **laminate soprano ukulele**. A full-size ac
 
 ## 6. Conclusions: Community Claims vs. Measured Data
 
-| Reddit Claim (`r/AcousticGuitar`, `1ymfx9d`) | Measured Result (Ukulele Pilot) | Verdict |
+| Reddit Claim ([`r/AcousticGuitar`](https://www.reddit.com/r/AcousticGuitar/comments/1ymfx9d/comment/19u9ltd39ptpf/)) | Measured Result (Ukulele Pilot) | Verdict |
 |---|---|---|
 | *"Cases provide no thermal protection"* (`BarbersBasement`) | Closed case cut peak heating rate **`8.7×`** and raised `τ` **`6.8×`** | **Not supported in this pilot** |
 | *"Temp equalizes in a few / 20 minutes"* (`Gavtoon`, `TheTurtleCub`) | Reached `|ΔT| <= 2.0 °C` in **`57.9 min`** (closed), not 20 min | **Not supported in this pilot** |

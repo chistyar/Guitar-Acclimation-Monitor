@@ -1,6 +1,6 @@
-# Community Research: `r/AcousticGuitar` (`1ymfx9d`) vs Empirical Data
+# Community Research: `r/AcousticGuitar` Thread vs Empirical Data
 
-To validate whether real acoustic guitarists actually struggle with cold-weather acclimation - and what myths or skepticism exist in the community - I reviewed Reddit thread **`1ymfx9d`** on **`r/AcousticGuitar`** (**7.8K views, 37 comments**).
+To validate whether real acoustic guitarists actually struggle with cold-weather acclimation - and what myths or skepticism exist in the community - I reviewed [this discussion on `r/AcousticGuitar`](https://www.reddit.com/r/AcousticGuitar/comments/1ymfx9d/comment/19u9ltd39ptpf/) (**7.8K views, 37 comments**).
 
 The thread surfaced both **healthy skepticism** about finish checking and **widespread player misconceptions** about what happens inside a closed case versus opening it early. My ukulele pilot directly tests those claims with 1 Hz sensor measurements.
 
@@ -36,7 +36,7 @@ The thread surfaced both **healthy skepticism** about finish checking and **wide
 
 ## 3. Summary Table: Community Claim vs `ukulele_02_closed_cycle` / `ukulele_03_open_shock_cycle` Evidence
 
-| Community Theme (`1ymfx9d`) | Representative Users | Pilot Measurement | Design Implication |
+| Community Theme ([`r/AcousticGuitar`](https://www.reddit.com/r/AcousticGuitar/comments/1ymfx9d/comment/19u9ltd39ptpf/)) | Representative Users | Pilot Measurement | Design Implication |
 |---|---|---|---|
 | *"Waiting is overrated / poly doesn't check"* | `speakingseriously`, `TheTurtleCub` | Open shock: `+4.95 °C/min` body (`8.7×` harsher), `+7.00 °C/min` air, `RH 67.5% -> 83.3%` in ~90s, `+1.12 °C` dew margin (risk) | Bare interior wood & joints still experience rapid moisture/thermal shock; real-time `dT`/dew-point feedback removes guesswork |
 | *"How long to wait / cracking the case / room temp heuristics"* | `BarbersBasement`, `Gavtoon`, `rogue_jackalope` | Closed warming `τ = 23.82 min`, `57.9 min` to `|ΔT| <= 2.0 °C` (vs. `11.0 min` open, `5.3×`*); `-10.28 °C` body lag after 9 min indoors | Fixed rules of thumb fail across case types & sizes; measure `T_wood`, `T_room`, and `T_dew` directly |
