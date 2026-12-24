@@ -18,7 +18,7 @@ Replaces cold-weather waiting guesswork with direct wood temperature, thermal gr
 | **[`README.md`](data/README.md)** | Stage 2 cleaned datasets (`ukulele_01_partial_cycle`, `ukulele_02_closed_cycle`, `ukulele_03_open_shock_cycle`) |
 | **[`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)** | Community discussion (7.8K views, 37 comments) vs. data |
 | **[`Guitar case.kicad_pcb`](hardware/kicad/Guitar%20case.kicad_pcb)** | First-draft v2 KiCad PCB (`ATtiny1616-M` + `HDC2080` + `CR2032`, unrouted) |
-| **[`V2_OFFLINE_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)** | Target v2 deep-sleep design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
+| **[`V2_ARCHITECTURE.md`](docs/V2_ARCHITECTURE.md)** | Target v2 deep-sleep design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
 | **[`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md)** | Ready-to-paste GenHacks Devpost write-up & checklist |
 
 ---
@@ -147,7 +147,7 @@ Target v2 device uses **reference decision logic only** in [`acclimation_logic.h
 - `DHT11` (`±2 °C / ±5% RH`) limits dew-point accuracy -> upgrade to **`SHT30`/`SHT40`** in v2.
 - **Nitro-safe mounting:** never tape/glue directly onto nitrocellulose lacquer; use a felt/silicone clip.
 
-> **Architecture details:** [`V2_OFFLINE_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)
+> **Architecture details:** [`V2_ARCHITECTURE.md`](docs/V2_ARCHITECTURE.md)
 
 ### First-Draft v2 KiCad PCB & Current Limitations
 

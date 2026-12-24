@@ -218,7 +218,7 @@ def check_docs_and_structure():
         "README.md",
         "data/README.md",
         "docs/HARDWARE_AND_WIRING.md",
-        "docs/V2_OFFLINE_ARCHITECTURE.md",
+        "docs/V2_ARCHITECTURE.md",
         "docs/COMMUNITY_RESEARCH.md",
         "docs/DEVPOST_SUBMISSION.md",
     ]

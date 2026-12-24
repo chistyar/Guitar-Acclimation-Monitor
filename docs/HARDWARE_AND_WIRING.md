@@ -105,4 +105,4 @@ An unrouted first-draft KiCad project (`57.5 × 30.0 mm`) is included in [`Guita
 2. **No enclosure / housing:** there is currently **no case or enclosure** designed for either a DIY build or a finished product, and the board has no mounting holes yet.
 3. **Difficult hand-soldering:** `0402` passives, `VQFN-20` (`0.4 mm` pitch), and `HDC2080` (`S-PWSON-N6`) are well suited for reflow/SMT assembly but hard to hand-solder for beginners.
 4. **LED voltage vs `CR2032`:** blue/green LED channels typically need `Vf ≈ 2.8-3.2 V`, while a `CR2032` sags toward `2.4-2.6 V` under load; verify brightness before fabrication.
-5. **Logic compatibility:** the earlier `ESP32-C3` concept in `V2_OFFLINE_ARCHITECTURE.md` uses the same math header (`acclimation_logic.h`), which still needs to be ported into firmware for `ATtiny1616` + `HDC2080`.
+5. **Logic compatibility:** the earlier `ESP32-C3` concept in `V2_ARCHITECTURE.md` uses the same math header (`acclimation_logic.h`), which still needs to be ported into firmware for `ATtiny1616` + `HDC2080`.
