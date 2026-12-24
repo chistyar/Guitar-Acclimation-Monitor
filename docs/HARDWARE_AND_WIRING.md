@@ -1,21 +1,20 @@
 # Hardware Architecture, BOM & Breadboard Wiring
 
-**Guitar Acclimation Monitor** is designed as a **completely offline, standalone, low-cost DIY case indicator** (~$3–5 in bare electronics). During the **Ukulele Pilot Test**, a Wi-Fi + `localhost` telemetry setup (`firmware/esp32_wifi_logger/` + `dashboard/`) was used strictly as a **lab testbench** after the breadboard common-cathode RGB LED burned out, allowing continuous 1 Hz logging and observation without a working status LED.
+**Guitar Acclimation Monitor** is designed as a **simple DIY case device**. During the **Ukulele Pilot Test**, a Wi-Fi + `localhost` telemetry setup (`firmware/esp32_wifi_logger/` + `dashboard/`) was used strictly as a **lab testbench** after the breadboard common-cathode RGB LED burned out, allowing continuous 1 Hz logging and observation without a working status LED.
 
 ---
 
-## 1. ~$3–5 Bare-Electronics Bill of Materials (BOM)
+## 1. Bill of Materials (BOM)
 
-> **Scope Note:** The ~$3–5 estimate covers **bare electronics only** (MCU, sensors, resistor, LEDs, jumper wires). **Battery, enclosure, and custom PCB are separate** depending on the builder's case layout and power choice.
+> **Scope Note:** The table below lists core electronics components. **Battery, enclosure, and custom PCB depend on the builder's case layout and power choice.**
 
-| Component | Pilot (v1 Lab Testbench) | Target Standalone (v2 Offline) | Purpose | Approx. Bare Cost (USD) |
-|---|---|---|---|---:|
-| Microcontroller | ESP32-C3 SuperMini | ESP32-C3 SuperMini (deep sleep) | 12-bit ADC, sensor read, status logic | ~$1.80–$2.50 |
-| Wood Contact Sensor | 10k NTC Thermistor (`B = 3950`) | 10k NTC Thermistor (`B = 3950`) | Fast, smooth acoustic body temperature | ~$0.15–$0.30 |
-| Voltage Divider Resistor | 9,850 Ω measured (nominal 10 kΩ) | 10 kΩ (1% metal film) | Half-bridge divider for NTC on `GPIO4` | ~$0.02–$0.05 |
-| Ambient Air / RH Sensor | DHT11 + 10 kΩ pull-up on `GPIO6` | SHT30 / SHT40 (I2C) or upgraded external sensor | Room temperature & RH for dew-point math | ~$0.70 (DHT11) / ~$1.50 (SHT30/40) |
-| Visual Status Output | Common-cathode RGB LED *(burned out)* + onboard `GPIO8` LED | 3× WS2812B addressable LEDs | Red / Yellow / Green + humidity status | ~$0.25–$0.50 |
-| **Total Bare Electronics** | **~$3.00–$3.80** | **~$3.80–$5.00** | *Excludes battery, enclosure, and PCB* | **~$3–5** |
+| Component | Pilot (v1 Lab Testbench) | Target v2 Device | Purpose |
+|---|---|---|---|
+| Microcontroller | ESP32-C3 SuperMini | ESP32-C3 SuperMini (deep sleep) | 12-bit ADC, sensor read, status logic |
+| Wood Contact Sensor | 10k NTC Thermistor (`B = 3950`) | 10k NTC Thermistor (`B = 3950`) | Fast, smooth acoustic body temperature |
+| Voltage Divider Resistor | 9,850 Ω measured (nominal 10 kΩ) | 10 kΩ (1% metal film) | Half-bridge divider for NTC on `GPIO4` |
+| Ambient Air / RH Sensor | DHT11 + 10 kΩ pull-up on `GPIO6` | SHT30 / SHT40 (I2C) or upgraded external sensor | Room temperature & RH for dew-point math |
+| Visual Status Output | Common-cathode RGB LED *(burned out)* + onboard `GPIO8` LED | 3× WS2812B addressable LEDs | Red / Yellow / Green + humidity status |
 
 ---
 
@@ -44,7 +43,7 @@ Before building the ESP32-C3 logger, I ran simultaneous 20-minute room and windo
 
 ### 2.2 Stage 2 - ESP32-C3 SuperMini Prototype (Ukulele Pilot)
 
-The ESP32-C3 SuperMini prototype moved sampling onto a $2 microcontroller with hardware ADC oversampling (`32×` in Wi-Fi lab logger, `16×` in offline LittleFS logger) and Steinhart-Hart B-parameter conversion (`R0 = 10 kΩ`, `B = 3950`, `VCC = 3300 mV`).
+The ESP32-C3 SuperMini prototype moved sampling onto a compact microcontroller with hardware ADC oversampling (`32×` in Wi-Fi lab logger, `16×` in local LittleFS logger) and Steinhart-Hart B-parameter conversion (`R0 = 10 kΩ`, `B = 3950`, `VCC = 3300 mV`).
 
 ![ESP32-C3 SuperMini Breadboard Prototype Diagram](../assets/breadboard_esp32c3_prototype.jpg)
 
@@ -77,10 +76,10 @@ I hit several real hardware and thermal issues while building and testing the pi
    - An early breadboard wiring mistake shorted the `3.3 V` rail regulated by the onboard LDO. Always verify rail continuity with a multimeter before plugging in USB-C or a battery, and keep exposed NTC leads heat-shrunk so they cannot short against metal case latches or strings.
 2. **Burned-Out Common-Cathode RGB LED -> Wi-Fi Testbench Pivot & 3× WS2812B in v2:**
    - The single 4-pin common-cathode RGB LED shown on the left side of the ESP32-C3 breadboard diagram burned out on the bench. Rather than stopping the pilot experiments, I pivoted to `firmware/esp32_wifi_logger/` + `dashboard/` (`localhost:8080`) purely as a **lab testbench** to observe live readings and record 1 Hz CSV logs.
-   - For standalone **v2**, I replace the discrete 4-pin RGB LED with **3× addressable WS2812B LEDs** on a single data line - giving separate, unmistakable Red/Yellow/Green acclimation + humidity indication with built-in current control.
+   - For **v2**, I replace the discrete 4-pin RGB LED with **3× addressable WS2812B LEDs** on a single data line - giving separate, unmistakable Red/Yellow/Green acclimation + humidity indication with built-in current control.
 3. **ESP32-C3 SuperMini Wi-Fi `WIFI_POWER_8_5dBm` Fix:**
    - On the ESP32-C3 SuperMini, default maximum Wi-Fi TX power frequently triggers RF brownouts, poor antenna coupling, and association drops on compact boards. In `firmware/esp32_wifi_logger/esp32_wifi_logger.ino`, capping TX power via `WiFi.setTxPower(WIFI_POWER_8_5dBm)` stabilized the lab telemetry link across the 3.5-hour `ukulele_02_closed_cycle` / `ukulele_03_open_shock_cycle` run.
-   - *(Note: The target standalone v2 device does not need Wi-Fi at all.)*
+   - *(Note: The target v2 device does not need Wi-Fi at all.)*
 4. **Power-Bank Auto-Shutoff & `+2..3 °C` Continuous Self-Heating -> Deep Sleep in v2:**
    - Running the ESP32-C3 continuously (`1 Hz` polling + active Wi-Fi) warms the PCB/enclosure by **~2–3 °C**, biasing an attached ambient sensor if placed nearby, and draws enough irregular current to either drain small cells quickly or trigger auto-shutoff on smart USB power banks when idle.
    - **v2 Solution:** Use **ESP32-C3 deep sleep** with a dedicated LiPo/LiFePO4 or primary cell (no smart power-bank keep-alive needed). Waking briefly on a timer or lid/button check to read sensors and update LEDs eliminates continuous self-heating.

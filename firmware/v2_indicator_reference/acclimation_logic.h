@@ -1,7 +1,7 @@
 /*
- * Guitar Acclimation Monitor - Standalone v2 Reference Logic (Header Only)
+ * Guitar Acclimation Monitor - v2 Device Reference Logic (Header Only)
  *
- * Pure decision and sensor-math reference for the offline ESP32-C3 indicator.
+ * Pure decision and sensor-math reference for the ESP32-C3 device.
  * Hardware mapping: GPIO4 (10k NTC B=3950 + 10k divider), GPIO6 (room temp/RH),
  * and 3x WS2812B status LEDs.
  *

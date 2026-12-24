@@ -1,16 +1,16 @@
-# Standalone v2 Offline Architecture & Indicator Logic
+# v2 Device Architecture & Indicator Logic
 
-> **Implementation Scope Notice:** `firmware/v2_indicator_reference/acclimation_logic.h` provides **reference decision math and sensor-safety logic only** - not a complete standalone v2 firmware project, Wi-Fi stack, or full WS2812B LED driver application. The Wi-Fi logger (`firmware/esp32_wifi_logger/`) and Python dashboard (`dashboard/`) were built strictly as a **lab testbench** for the pilot experiments.
+> **Implementation Scope Notice:** `firmware/v2_indicator_reference/acclimation_logic.h` provides **reference decision math and sensor-safety logic only** - not a complete v2 firmware project, Wi-Fi stack, or full WS2812B LED driver application. The Wi-Fi logger (`firmware/esp32_wifi_logger/`) and Python dashboard (`dashboard/`) were built strictly as a **lab testbench** for the pilot experiments.
 
 ---
 
-## 1. Why Offline & Why Deep Sleep?
+## 1. Why No Wi-Fi & Why Deep Sleep?
 
-A guitar case indicator does not need Wi-Fi, a phone app, or cloud telemetry to answer the one question a guitarist actually has after coming inside from the cold:
+A guitar case device does not need Wi-Fi, a phone app, or cloud telemetry to answer the one question a guitarist actually has after coming inside from the cold:
 
 > **"Is it safe to open my case right now - or will opening it cause condensation or thermal shock?"**
 
-Moving from the v1 continuous lab logger to the v2 standalone offline architecture solves two hardware problems identified during prototyping:
+Moving from the v1 continuous lab logger to the v2 device architecture solves two hardware problems identified during prototyping:
 1. **Eliminates `+2..3 °C` Self-Heating:** Continuous Wi-Fi/CPU operation warms the ESP32-C3 SuperMini PCB and nearby air sensor. Deep sleep keeps average dissipation negligible so ambient `T_room` is not biased.
 2. **Eliminates Power-Bank Auto-Shutoff & Extends Battery Life:** Instead of relying on USB power banks (which shut off below minimum load thresholds), v2 runs from a direct battery supply with **deep-sleep wake cycles** (periodic timer wake or physical wake button when checking the case).
 

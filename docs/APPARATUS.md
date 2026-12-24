@@ -30,7 +30,7 @@ Complete list of instruments, sensors, microcontrollers, and wiring used across 
 
 Editable Fritzing project file for both rigs: [`GuitarAcclimator.fzz`](../assets/GuitarAcclimator.fzz).
 
-## 3. Target Standalone Offline Build (v2)
+## 3. Target v2 Device
 - **MCU:** `ESP32-C3 SuperMini` running in **deep sleep** (eliminates continuous `+2..3 °C` self-heating and power-bank auto-shutoff)
 - **Contact Sensor:** 10k NTC thermistor (`B = 3950 K`) on `GPIO4` inside a **non-adhesive**, nitrocellulose-safe felt or silicone mount
 - **Room Sensor:** `SHT30` / `SHT40` (I2C, `±0.2 °C / ±2% RH` typical) replacing `DHT11`

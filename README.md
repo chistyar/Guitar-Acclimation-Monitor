@@ -1,6 +1,6 @@
 # Guitar Acclimation Monitor
 
-**Lab report & open-source DIY case indicator (`~$3-5` bare electronics).**  
+**Lab report & open-source DIY case device.**  
 Replaces cold-weather waiting guesswork with direct wood temperature, thermal gradient, and anti-condensation safety.
 
 
@@ -12,12 +12,12 @@ Replaces cold-weather waiting guesswork with direct wood temperature, thermal gr
 | Section / Document | What's Inside |
 |---|---|
 | **[`APPARATUS.md`](docs/APPARATUS.md)** | Instruments, sensors, measured resistor values, and test conditions |
-| **[`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md)** | Exact pinouts, `~$3-5` BOM and breadboard diagrams |
+| **[`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md)** | Exact pinouts, BOM, and breadboard diagrams |
 | **[`GuitarAcclimator.fzz`](assets/GuitarAcclimator.fzz)** | Editable Fritzing project file (both breadboard layouts) |
 | **[`Thermistor vs DHT11 test`](Thermistor%20vs%20DHT11%20test/)** | Stage 1 calibration experiment (RPi 5 + `Thermistor with ADS7830` vs `DHT11`, CSV/XLSX) |
 | **[`README.md`](data/README.md)** | Stage 2 cleaned datasets (`ukulele_01_partial_cycle`, `ukulele_02_closed_cycle`, `ukulele_03_open_shock_cycle`) |
 | **[`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)** | Community discussion (7.8K views, 37 comments) vs. data |
-| **[`V2_OFFLINE_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)** | Target offline deep-sleep v2 design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
+| **[`V2_OFFLINE_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)** | Target v2 deep-sleep design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
 | **[`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md)** | Ready-to-paste GenHacks Devpost write-up & checklist |
 
 ---
@@ -129,9 +129,9 @@ All Stage 2 data above comes from a **laminate soprano ukulele**. A full-size ac
 
 ---
 
-## 7. Target v2 Offline Device & Engineering Caveats
+## 7. Target v2 Device & Engineering Caveats
 
-Target standalone device (`~$3-5` bare electronics; battery, enclosure, and PCB separate) uses **reference decision logic only** in [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h):
+Target v2 device uses **reference decision logic only** in [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h):
 
 | LED | Condition | Meaning |
 |---|---|---|
@@ -141,7 +141,7 @@ Target standalone device (`~$3-5` bare electronics; battery, enclosure, and PCB 
 
 **Key hardware lessons from prototyping** (details in [`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md)):
 - `3.3 V` LDO short during early breadboarding; **burned-out RGB LED** -> pivot to `3x WS2812B` in v2.
-- `ESP32-C3 SuperMini` required `WiFi.setTxPower(WIFI_POWER_8_5dBm)` for stable lab telemetry (not needed offline in v2).
+- `ESP32-C3 SuperMini` required `WiFi.setTxPower(WIFI_POWER_8_5dBm)` for stable lab telemetry (not needed in v2).
 - Continuous Wi-Fi caused power-bank auto-shutoff and `+2-3 °C` self-heating -> solved by **deep sleep** in v2.
 - `DHT11` (`±2 °C / ±5% RH`) limits dew-point accuracy -> upgrade to **`SHT30`/`SHT40`** in v2.
 - **Nitro-safe mounting:** never tape/glue directly onto nitrocellulose lacquer; use a felt/silicone clip.
@@ -171,8 +171,8 @@ Guitar-Acclimation-Monitor/
 ├── charts/                            # 5 publication-grade 260-DPI PNG figures
 ├── firmware/
 │   ├── esp32_wifi_logger/             # Sanitized Wi-Fi lab logger (placeholders)
-│   ├── esp32_logger/                  # Sanitized offline LittleFS logger
-│   └── v2_indicator_reference/        # Offline v2 reference logic (acclimation_logic.h)
+│   ├── esp32_logger/                  # Sanitized local LittleFS logger
+│   └── v2_indicator_reference/        # v2 reference logic (acclimation_logic.h)
 ├── dashboard/                         # Optional lab testbench server & UI
 ├── docs/                              # APPARATUS, HARDWARE, V2, COMMUNITY, DEVPOST
 └── tests/                             # verify_repo.py automated checks
@@ -186,6 +186,6 @@ Guitar-Acclimation-Monitor/
 Full Devpost copy is ready in [`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md).
 
 - [ ] **Friday's full-size acoustic guitar dataset** to complete the Stage 3 `Ukulele vs. Guitar` table.
-- [ ] **KiCad PCB design** for the standalone v2 offline indicator (`3x WS2812B` + deep sleep + `SHT30/40`), since the breadboard RGB LED burned out on the pilot prototype.
+- [ ] **KiCad PCB design** for the v2 device (`3x WS2812B` + deep sleep + `SHT30/40`), since the breadboard RGB LED burned out on the pilot prototype.
 - [ ] **Real prototype photos & short demo video** (up to 3 min) for the Devpost gallery.
 - [ ] **Devpost form fields** (author handle, track/category, cover image, live URL).
