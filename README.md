@@ -17,6 +17,7 @@ Replaces cold-weather waiting guesswork with direct wood temperature, thermal gr
 | **[`Thermistor vs DHT11 test`](Thermistor%20vs%20DHT11%20test/)** | Stage 1 calibration experiment (RPi 5 + `Thermistor with ADS7830` vs `DHT11`, CSV/XLSX) |
 | **[`README.md`](data/README.md)** | Stage 2 cleaned datasets (`ukulele_01_partial_cycle`, `ukulele_02_closed_cycle`, `ukulele_03_open_shock_cycle`) |
 | **[`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)** | Community discussion (7.8K views, 37 comments) vs. data |
+| **[`Guitar case.kicad_pcb`](hardware/kicad/Guitar%20case.kicad_pcb)** | First-draft v2 KiCad PCB (`ATtiny1616-M` + `HDC2080` + `CR2032`, unrouted) |
 | **[`V2_OFFLINE_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)** | Target v2 deep-sleep design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
 | **[`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md)** | Ready-to-paste GenHacks Devpost write-up & checklist |
 
@@ -148,6 +149,17 @@ Target v2 device uses **reference decision logic only** in [`acclimation_logic.h
 
 > **Architecture details:** [`V2_OFFLINE_ARCHITECTURE.md`](docs/V2_OFFLINE_ARCHITECTURE.md)
 
+### First-Draft v2 KiCad PCB & Current Limitations
+
+![First-draft v2 KiCad PCB Top Preview](assets/pcb_v2_top_preview.png)
+*Unrouted draft (`57.5 × 30.0 mm`, [`Guitar case.kicad_pcb`](hardware/kicad/Guitar%20case.kicad_pcb), [`Guitar case.kicad_sch`](hardware/kicad/Guitar%20case.kicad_sch), [`Guitar case.csv`](hardware/kicad/Guitar%20case.csv)): `ATtiny1616-M` (`VQFN-20`), `HDC2080` (`I2C` temp/RH), `CR2032` holder, `JST-SH` 2-pin NTC connector (`PA1`-gated divider to save battery), `1210` common-cathode RGB LED (`D1`), and `TP1-3` (`UPDI`).*
+
+**Honest limitations (v2 PCB draft):**
+- **First-ever KiCad / PCB design (not production-ready):** unrouted (`0` tracks, `35` unconnected pads), `3` silkscreen overlap warnings (`R3`/`R4`), `11` ERC errors to clear (`9` unused MCU pins + `2` `PWR_FLAG`), no `GND` copper pour or thermal vias under `U2`, and no silkscreen labels on `TP1-3`/`TH1`/`D1`.
+- **No enclosure or case yet:** there is currently **no housing/enclosure** designed for either a DIY build or a finished product, and the board has no mounting holes yet.
+- **Assembly & electrical caveats:** `0402` passives, `VQFN-20` (`0.4 mm` pitch), and `HDC2080` (`S-PWSON-N6`) require reflow/hot air rather than basic hand-soldering. Verify green/blue LED forward voltage (`Vf`) against `CR2032` voltage sag under load (`~2.4-2.6 V`).
+- **Doc/code sync:** [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) still carries comments for the earlier `ESP32-C3` concept, though its C math is portable to `ATtiny1616` + `HDC2080`.
+
 ---
 
 ## 8. Reproducibility & Repo Layout
@@ -165,7 +177,8 @@ python tests/verify_repo.py           # privacy, schema, metrics, assets & doc c
 Guitar-Acclimation-Monitor/
 ├── README.md                          # Lab report overview & navigation
 ├── Thermistor vs DHT11 test/          # Stage 1 calibration experiment (RPi 5 + ADS7830)
-├── assets/                            # Breadboard diagrams + GuitarAcclimator.fzz
+├── assets/                            # Breadboard diagrams, GuitarAcclimator.fzz, PCB preview
+├── hardware/kicad/                    # First-draft v2 KiCad project (.kicad_pro/.sch/.pcb, BOM CSV)
 ├── data/                              # Stage 2 clean ukulele CSVs + schema
 ├── analysis/                          # analyze_and_plot.py, metrics_summary.json
 ├── charts/                            # 5 publication-grade 260-DPI PNG figures
@@ -185,7 +198,8 @@ Guitar-Acclimation-Monitor/
 
 Full Devpost copy is ready in [`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md).
 
+- [ ] **Finish KiCad PCB routing & cleanup:** route the `35` remaining nets, add `GND` pour + thermal vias, fix `R3`/`R4` silkscreen & `11` ERC flags, add `TP1-3` labels and mounting holes (first-ever KiCad design, currently an unrouted draft).
+- [ ] **Design an enclosure / housing:** currently no case exists for either a DIY build or a finished product.
 - [ ] **Friday's full-size acoustic guitar dataset** to complete the Stage 3 `Ukulele vs. Guitar` table.
-- [ ] **KiCad PCB design** for the v2 device (`3x WS2812B` + deep sleep + `SHT30/40`), since the breadboard RGB LED burned out on the pilot prototype.
 - [ ] **Real prototype photos & short demo video** (up to 3 min) for the Devpost gallery.
 - [ ] **Devpost form fields** (author handle, track/category, cover image, live URL).

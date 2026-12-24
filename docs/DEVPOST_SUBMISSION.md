@@ -47,9 +47,9 @@ Bring an acoustic guitar inside from winter air (`~3 °C`) into a heated room (`
 - Sealed cold cases maintain steady absolute humidity (`3.59-3.73 g/m³`) and stay `>= +7.68 °C` above dew point; condensation risk happens *at the moment of premature opening* (`RH 67.5% -> 83.3%` in ~90 s, `+1.12 °C` min dew margin).
 
 ### What's Next
-- Design the **KiCad PCB** for the v2 device (ESP32-C3 deep sleep, `SHT30/SHT40`, `3× WS2812B` LEDs, and direct battery input) to replace the burned-out breadboard prototype.
+- Finish routing and ERC/DRC cleanup on the first-draft **KiCad PCB** (`ATtiny1616-M` + `HDC2080` + `CR2032` + `JST-SH` NTC + `1210` RGB LED; currently unrouted, first-time PCB layout).
+- Design a **housing/enclosure** (currently none exists for either a DIY build or a finished product) and add PCB mounting holes.
 - Run **Friday's full-size acoustic guitar test** to compare a full dreadnought/orchestra body's `τ_closed`, `τ_open`, and peak `dT/dt` against the ukulele pilot.
-- Build a 3D-printed nitro-safe non-adhesive case clip once the PCB is finalized.
 
 ---
 
@@ -57,8 +57,8 @@ Bring an acoustic guitar inside from winter air (`~3 °C`) into a heated room (`
 
 Before finalizing the **GenHacks Devpost** submission (and updating the repo after Friday's test), the following items are still needed from you:
 
-- [ ] **KiCad PCB Design (v2):** Schematic & PCB layout in KiCad for the v2 device (`ESP32-C3` deep sleep + `SHT30/SHT40` + `3× WS2812B` LEDs + direct battery connector), since the breadboard RGB LED burned out on the current prototype.
+- [ ] **Finish KiCad PCB Routing & Cleanup:** Route the `35` unconnected pads, add `GND` pour + thermal vias, fix `R3`/`R4` silkscreen & `11` ERC errors, add `TP1-3` labels and mounting holes (first-time KiCad design; currently an unrouted draft).
+- [ ] **Enclosure / Case Design:** No enclosure or housing currently exists for either a DIY build or a finished product.
 - [ ] **Friday's Full-Size Acoustic Guitar Dataset:** Run the same closed-cooling -> closed-warming -> open-shock test on a full-size acoustic guitar and populate the `Ukulele vs Guitar` comparison table in `README.md`.
 - [ ] **Physical Build Photos & Demo Video:** Real photos of the breadboard / prototype mounted in a case (plus a short Devpost demo video up to 3 min showing the live readout and experimental results).
-- [ ] **Final Enclosure & Battery Details:** Exact battery cell chosen for the v2 device (e.g., LiPo/LiFePO4 capacity) and enclosure/clip CAD or renders if applicable.
 - [ ] **Devpost Submission Form Fields:** Author handle, hackathon track/category selection, cover thumbnail image, and final public Devpost project URL.

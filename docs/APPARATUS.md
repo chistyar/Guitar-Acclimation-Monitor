@@ -31,12 +31,9 @@ Complete list of instruments, sensors, microcontrollers, and wiring used across 
 Editable Fritzing project file for both rigs: [`GuitarAcclimator.fzz`](../assets/GuitarAcclimator.fzz).
 
 ## 3. Target v2 Device
-- **MCU:** `ESP32-C3 SuperMini` running in **deep sleep** (eliminates continuous `+2..3 °C` self-heating and power-bank auto-shutoff)
-- **Contact Sensor:** 10k NTC thermistor (`B = 3950 K`) on `GPIO4` inside a **non-adhesive**, nitrocellulose-safe felt or silicone mount
-- **Room Sensor:** `SHT30` / `SHT40` (I2C, `±0.2 °C / ±2% RH` typical) replacing `DHT11`
-- **Indicator:** **3x addressable `WS2812B` LEDs** (Red / Yellow / Green + humidity warning)
-- **Power:** Direct Li-ion / LiPo or LiFePO4 battery (no USB power bank)
-- **Software:** Reference decision logic only in [`acclimation_logic.h`](../firmware/v2_indicator_reference/acclimation_logic.h) (no Wi-Fi, no app, no cloud)
+- **Concept (earlier doc spec):** `ESP32-C3 SuperMini` (deep sleep), `10k NTC` (`B = 3950 K`), `SHT30`/`SHT40`, `3x WS2812B` LEDs, direct LiPo/LiFePO4 battery, reference logic in [`acclimation_logic.h`](../firmware/v2_indicator_reference/acclimation_logic.h).
+- **Current KiCad PCB draft (unrouted first attempt):** [`Guitar case.kicad_pcb`](../hardware/kicad/Guitar%20case.kicad_pcb) (`57.5 × 30.0 mm`) switches to ultra-low-power **`ATtiny1616-M`** (`VQFN-20`), **`HDC2080`** (`I2C` temp/RH), **`CR2032`**, `JST-SH` NTC connector (`PA1`-gated), `1210` RGB LED (`D1`), and `TP1-3` (`UPDI`).
+- **Missing / limitations:** routing is not finished (`35` unconnected pads), layout is a first-time KiCad draft (not optimized or fab-ready), and **no enclosure or case** exists yet (neither DIY nor finished), with no mounting holes.
 
 ## 4. Test Conditions Summary
 

@@ -88,3 +88,21 @@ I hit several real hardware and thermal issues while building and testing the pi
    - **v2 Solution:** Replace DHT11 on the ambient/room channel with a calibrated I2C sensor such as **SHT30** or **SHT40** (`±0.2 °C / ±2% RH` typical, reliable I2C reads).
 6. **Pilot Calibration Scope (Ukulele vs Full-Size Guitar):**
    - All thermal time constants (`τ_closed = 23.82 min`, `τ_open = 3.49 min`) in the initial dataset were measured on a [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate African Sapele top/back/sides, arched back, Okoume neck, Walnut fretboard/bridge) in its included padded gig bag. A full-size acoustic guitar has higher body volume and thermal mass and will be tested separately to refine wait-time expectations (though real-time `ΔT` + dew-point sensing in v2 adapts automatically to any instrument).
+
+---
+
+## 5. v2 KiCad PCB Draft & Honest Limitations
+
+An unrouted first-draft KiCad project (`57.5 × 30.0 mm`) is included in [`Guitar case.kicad_pcb`](../hardware/kicad/Guitar%20case.kicad_pcb), [`Guitar case.kicad_sch`](../hardware/kicad/Guitar%20case.kicad_sch), and [`Guitar case.csv`](../hardware/kicad/Guitar%20case.csv).
+
+![First-draft v2 KiCad PCB Top Preview](../assets/pcb_v2_top_preview.png)
+
+- **Main components (BOM):** `ATtiny1616-M` (`VQFN-20`), `HDC2080` (`TI S-PWSON-N6` I2C temp/RH), `CR2032` holder (`Panasonic HFN`), `TH1` (`JST-SH` 2-pin connector for 10k NTC), `D1` (`LED_KRGB` 1210 RGB LED + `3× 220 Ω`), `C1/C3/C4` (`0.1 µF`), `C2` (`47 µF`), `R1/R5/R6` (`10 kΩ`), and `TP1-3` (`UPDI`).
+- **Good design decision:** the NTC voltage divider (`R1` + `TH1`) is power-gated from `PA1` instead of tied permanently to `+3V`, avoiding continuous coin-cell drain during sleep.
+
+**Known limitations & missing work:**
+1. **First-ever KiCad / PCB layout (not optimal, unrouted):** `0` tracks, `35` unconnected pads, no `GND` pour or thermal vias under `U2`'s exposed pad, `3` silkscreen overlap warnings (`R3`/`R4`), `11` ERC errors (`9` unused `U2` pins + `2` missing `PWR_FLAG`), and no silkscreen labels on `TP1-3`/`TH1`/`D1`.
+2. **No enclosure / housing:** there is currently **no case or enclosure** designed for either a DIY build or a finished product, and the board has no mounting holes yet.
+3. **Difficult hand-soldering:** `0402` passives, `VQFN-20` (`0.4 mm` pitch), and `HDC2080` (`S-PWSON-N6`) are well suited for reflow/SMT assembly but hard to hand-solder for beginners.
+4. **LED voltage vs `CR2032`:** blue/green LED channels typically need `Vf ≈ 2.8-3.2 V`, while a `CR2032` sags toward `2.4-2.6 V` under load; verify brightness before fabrication.
+5. **Logic compatibility:** the earlier `ESP32-C3` concept in `V2_OFFLINE_ARCHITECTURE.md` uses the same math header (`acclimation_logic.h`), which still needs to be ported into firmware for `ATtiny1616` + `HDC2080`.
