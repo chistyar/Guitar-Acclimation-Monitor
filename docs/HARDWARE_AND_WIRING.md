@@ -59,7 +59,7 @@ The ESP32-C3 SuperMini prototype moved sampling onto a compact microcontroller w
 
 ## 3. Thermistor Mounting (Nitrocellulose-Safe)
 
-Nitrocellulose lacquer on vintage and high-end acoustic guitars reacts with tape, vinyl, rubberized foam, and most glues, so I do not stick the thermistor directly to the wood. Instead, the mount uses a soft felt or silicone sleeve wrapped in cotton/microfiber that rests gently against the body or neck block without adhesives or PVC/vinyl contact. Heat conducts through thin felt/silicone in a few seconds while keeping the finish isolated.
+Nitrocellulose lacquer on vintage and high-end acoustic guitars reacts with tape, vinyl, rubberized foam, and most glues, so I would not stick the thermistor directly to the wood. Instead, the mount should uses a soft felt or silicone sleeve wrapped in cotton/microfiber that rests gently against the body or neck block without adhesives contact. Heat conducts through thin felt/silicone in a few seconds while keeping the finish isolated.
 
 ---
 
@@ -67,10 +67,9 @@ Nitrocellulose lacquer on vintage and high-end acoustic guitars reacts with tape
 
 During bench testing and the ukulele pilot, I ran into a few practical hardware issues that shaped the next revision:
 
-1. **3.3V rail short on the breadboard:** An early wiring mistake shorted the `3.3 V` rail through the onboard LDO. Since then I check rail continuity before powering up and keep exposed thermistor leads heat-shrunk so they cannot touch strings or metal latches.
-2. **Burned-out RGB LED:** The 4-pin common-cathode RGB LED in the breadboard layout burned out during testing. To keep collecting data instead of stalling the pilot, I added the temporary Wi-Fi + `localhost:8080` lab logger (`firmware/esp32_wifi_logger/` + `dashboard/`). For v2, the status LED moves onto a proper PCB with current-limiting resistors (and no Wi-Fi needed).
-3. **ESP32-C3 SuperMini Wi-Fi stability:** At default TX power the board dropped connections and browned out during RF bursts. Setting `WiFi.setTxPower(WIFI_POWER_8_5dBm)` kept the lab logger stable across the full pilot run (`ukulele_02_closed_cycle` / `ukulele_03_open_shock_cycle`).
-4. **Power-bank auto-shutoff & self-heating:** Keeping the ESP32-C3 awake continuously warmed the board by `~2-3 °C` (skewing nearby air readings) and triggered smart power-bank shutoffs. In v2 I switched to deep sleep on a direct battery cell so average power and self-heating stay negligible.
+1. **3.3V rail short on the vero board:** An early wiring mistake shorted the `3.3 V` rail through the onboard LDO. Since then I check rail continuity before powering up and keep exposed thermistor leads heat-shrunk so they cannot touch strings or metal latches.
+2. **Burned-out RGB LED:** The 4-pin common-cathode RGB LED in the breadboard layout burned out during testing. To keep collecting data instead of stalling the pilot, I added the temporary Wi-Fi lab logger. For v2, the status LED moves onto a proper PCB with current-limiting resistors (no Wi-Fi).
+3. **Power-bank auto-shutoff & self-heating:** Keeping the ESP32-C3 awake continuously warmed the board by `~2-3 °C` (skewing nearby air readings) and triggered smart power-bank shutoffs. In v2 I switched to deep sleep on a direct battery cell so average power and self-heating stay negligible.
 5. **DHT11 accuracy limits:** In `Thermistor vs DHT11 test/`, the DHT11 showed `0.1 °C` / `1%` step quantization, ~`0.8 °C` offset against the NTC (`+0.79 °C` room, `+0.81 °C` windowsill), and occasional failed reads (`99.2%` / `98.5%` success). Its `±2 °C / ±5% RH` tolerance was enough for a large cold shock, so for v2 I moved to a calibrated I2C sensor (`HDC2080` in the KiCad PCB draft; `SHT30`/`SHT40` also work).
 6. **Pilot instrument scope:** All thermal constants so far (`τ_closed = 23.82 min`, `τ_open = 3.49 min`) come from a [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate African Sapele, padded gig bag). I still need to run the same test on a full-size acoustic guitar to compare mass and warm-up time.
 
