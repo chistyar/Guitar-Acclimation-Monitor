@@ -57,52 +57,37 @@ The ESP32-C3 SuperMini prototype moved sampling onto a compact microcontroller w
 
 ---
 
-## 3. Nitrocellulose-Safe Non-Adhesive Thermistor Mount
+## 3. Thermistor Mounting (Nitrocellulose-Safe)
 
-Many vintage and high-end acoustic guitars (and some boutique instruments) use **nitrocellulose lacquer**, which reacts chemically with adhesive tapes, vinyl, rubberized foam, and cyanoacrylate/hot-melt glues - causing permanent finish softening, blushing, or burn marks.
-
-**Mounting Rule for Guitar Cases:**
-- **NEVER** tape, glue, or stick the thermistor bead or wiring directly onto nitrocellulose lacquer.
-- **Recommended non-adhesive mount:** Seat the thermistor inside a soft, untreated cotton/microfiber-wrapped **felt or silicone clip** (or a padded soundhole/case-lip cushion) that rests gently against the back/side or neck block without adhesives or PVC/vinyl contact.
-- The 10k NTC thermal bead conducts through thin felt/silicone within seconds while keeping the finish chemically isolated.
+Nitrocellulose lacquer on vintage and high-end acoustic guitars reacts with tape, vinyl, rubberized foam, and most glues, so I do not stick the thermistor directly to the wood. Instead, the mount uses a soft felt or silicone sleeve wrapped in cotton/microfiber that rests gently against the body or neck block without adhesives or PVC/vinyl contact. Heat conducts through thin felt/silicone in a few seconds while keeping the finish isolated.
 
 ---
 
-## 4. Honest Engineering Challenges & Caveats
+## 4. Prototyping Issues & Design Decisions
 
-I hit several real hardware and thermal issues while building and testing the pilot rig. Documenting them openly is essential for anyone reproducing or iterating on this design:
+During bench testing and the ukulele pilot, I ran into a few practical hardware issues that shaped the next revision:
 
-1. **3.3V LDO Short During Early Prototyping:**
-   - An early breadboard wiring mistake shorted the `3.3 V` rail regulated by the onboard LDO. Always verify rail continuity with a multimeter before plugging in USB-C or a battery, and keep exposed NTC leads heat-shrunk so they cannot short against metal case latches or strings.
-2. **Burned-Out Common-Cathode RGB LED -> Wi-Fi Testbench Pivot & 3× WS2812B in v2:**
-   - The single 4-pin common-cathode RGB LED shown on the left side of the ESP32-C3 breadboard diagram burned out on the bench. Rather than stopping the pilot experiments, I pivoted to `firmware/esp32_wifi_logger/` + `dashboard/` (`localhost:8080`) purely as a **lab testbench** to observe live readings and record 1 Hz CSV logs.
-   - For **v2**, I replace the discrete 4-pin RGB LED with **3× addressable WS2812B LEDs** on a single data line - giving separate, unmistakable Red/Yellow/Green acclimation + humidity indication with built-in current control.
-3. **ESP32-C3 SuperMini Wi-Fi `WIFI_POWER_8_5dBm` Fix:**
-   - On the ESP32-C3 SuperMini, default maximum Wi-Fi TX power frequently triggers RF brownouts, poor antenna coupling, and association drops on compact boards. In `firmware/esp32_wifi_logger/esp32_wifi_logger.ino`, capping TX power via `WiFi.setTxPower(WIFI_POWER_8_5dBm)` stabilized the lab telemetry link across the 3.5-hour `ukulele_02_closed_cycle` / `ukulele_03_open_shock_cycle` run.
-   - *(Note: The target v2 device does not need Wi-Fi at all.)*
-4. **Power-Bank Auto-Shutoff & `+2..3 °C` Continuous Self-Heating -> Deep Sleep in v2:**
-   - Running the ESP32-C3 continuously (`1 Hz` polling + active Wi-Fi) warms the PCB/enclosure by **~2–3 °C**, biasing an attached ambient sensor if placed nearby, and draws enough irregular current to either drain small cells quickly or trigger auto-shutoff on smart USB power banks when idle.
-   - **v2 Solution:** Use **ESP32-C3 deep sleep** with a dedicated LiPo/LiFePO4 or primary cell (no smart power-bank keep-alive needed). Waking briefly on a timer or lid/button check to read sensors and update LEDs eliminates continuous self-heating.
-5. **DHT11 `±2 °C / ±5% RH` Accuracy & Quantization Limits -> SHT30/SHT40 in v2:**
-   - As proven in `Thermistor vs DHT11 test/`, the DHT11 suffers from `0.1 °C` / `1%` step quantization, sluggish response, ~`0.8 °C` offset relative to the NTC (`+0.79 °C` room, `+0.81 °C` windowsill), and occasional failed reads (`99.2%` and `98.5%` success rates). Its `±2 °C / ±5% RH` datasheet tolerance is adequate for a coarse lab pilot (`16 °C` cold shock) but too loose near dew-point thresholds.
-   - **v2 Solution:** Replace DHT11 on the ambient/room channel with a calibrated I2C sensor such as **SHT30** or **SHT40** (`±0.2 °C / ±2% RH` typical, reliable I2C reads).
-6. **Pilot Calibration Scope (Ukulele vs Full-Size Guitar):**
-   - All thermal time constants (`τ_closed = 23.82 min`, `τ_open = 3.49 min`) in the initial dataset were measured on a [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate African Sapele top/back/sides, arched back, Okoume neck, Walnut fretboard/bridge) in its included padded gig bag. A full-size acoustic guitar has higher body volume and thermal mass and will be tested separately to refine wait-time expectations (though real-time `ΔT` + dew-point sensing in v2 adapts automatically to any instrument).
+1. **3.3V rail short on the breadboard:** An early wiring mistake shorted the `3.3 V` rail through the onboard LDO. Since then I check rail continuity before powering up and keep exposed thermistor leads heat-shrunk so they cannot touch strings or metal latches.
+2. **Burned-out RGB LED:** The 4-pin common-cathode RGB LED in the breadboard layout burned out during testing. To keep collecting data instead of stalling the pilot, I added the temporary Wi-Fi + `localhost:8080` lab logger (`firmware/esp32_wifi_logger/` + `dashboard/`). For v2, the status LED moves onto a proper PCB with current-limiting resistors (and no Wi-Fi needed).
+3. **ESP32-C3 SuperMini Wi-Fi stability:** At default TX power the board dropped connections and browned out during RF bursts. Setting `WiFi.setTxPower(WIFI_POWER_8_5dBm)` kept the lab logger stable across the full pilot run (`ukulele_02_closed_cycle` / `ukulele_03_open_shock_cycle`).
+4. **Power-bank auto-shutoff & self-heating:** Keeping the ESP32-C3 awake continuously warmed the board by `~2-3 °C` (skewing nearby air readings) and triggered smart power-bank shutoffs. In v2 I switched to deep sleep on a direct battery cell so average power and self-heating stay negligible.
+5. **DHT11 accuracy limits:** In `Thermistor vs DHT11 test/`, the DHT11 showed `0.1 °C` / `1%` step quantization, ~`0.8 °C` offset against the NTC (`+0.79 °C` room, `+0.81 °C` windowsill), and occasional failed reads (`99.2%` / `98.5%` success). Its `±2 °C / ±5% RH` tolerance was enough for a large cold shock, so for v2 I moved to a calibrated I2C sensor (`HDC2080` in the KiCad PCB draft; `SHT30`/`SHT40` also work).
+6. **Pilot instrument scope:** All thermal constants so far (`τ_closed = 23.82 min`, `τ_open = 3.49 min`) come from a [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) (laminate African Sapele, padded gig bag). I still need to run the same test on a full-size acoustic guitar to compare mass and warm-up time.
 
 ---
 
-## 5. v2 KiCad PCB Draft & Honest Limitations
+## 5. v2 KiCad PCB Draft
 
-An unrouted first-draft KiCad project (`57.5 × 30.0 mm`) is included in [`Guitar case.kicad_pcb`](../hardware/kicad/Guitar%20case.kicad_pcb), [`Guitar case.kicad_sch`](../hardware/kicad/Guitar%20case.kicad_sch), and [`Guitar case.csv`](../hardware/kicad/Guitar%20case.csv).
+I put together an initial `57.5 × 30.0 mm` KiCad project in [`Guitar case.kicad_pcb`](../hardware/kicad/Guitar%20case.kicad_pcb), [`Guitar case.kicad_sch`](../hardware/kicad/Guitar%20case.kicad_sch), and [`Guitar case.csv`](../hardware/kicad/Guitar%20case.csv).
 
 ![First-draft v2 KiCad PCB Top Preview](../assets/pcb_v2_top_preview.png)
 
-- **Main components (BOM):** `ATtiny1616-M` (`VQFN-20`), `HDC2080` (`TI S-PWSON-N6` I2C temp/RH), `CR2032` holder (`Panasonic HFN`), `TH1` (`JST-SH` 2-pin connector for 10k NTC), `D1` (`LED_KRGB` 1210 RGB LED + `3× 220 Ω`), `C1/C3/C4` (`0.1 µF`), `C2` (`47 µF`), `R1/R5/R6` (`10 kΩ`), and `TP1-3` (`UPDI`).
-- **Good design decision:** the NTC voltage divider (`R1` + `TH1`) is power-gated from `PA1` instead of tied permanently to `+3V`, avoiding continuous coin-cell drain during sleep.
+- **Main parts:** `ATtiny1616-M` (`VQFN-20`), `HDC2080` (`TI S-PWSON-N6` I2C temp/RH), `CR2032` holder (`Panasonic HFN`), `TH1` (`JST-SH` 2-pin connector for the 10k NTC), `D1` (`LED_KRGB` 1210 RGB LED + `3× 220 Ω`), `C1/C3/C4` (`0.1 µF`), `C2` (`47 µF`), `R1/R5/R6` (`10 kΩ`), and `TP1-3` (`UPDI`).
+- **Power saving:** I wired the NTC divider (`R1` + `TH1`) to `PA1` instead of `+3V`, so the MCU only powers the thermistor during a measurement instead of draining the `CR2032` continuously.
 
-**Known limitations & missing work:**
-1. **First-ever KiCad / PCB layout (not optimal, unrouted):** `0` tracks, `35` unconnected pads, no `GND` pour or thermal vias under `U2`'s exposed pad, `3` silkscreen overlap warnings (`R3`/`R4`), `11` ERC errors (`9` unused `U2` pins + `2` missing `PWR_FLAG`), and no silkscreen labels on `TP1-3`/`TH1`/`D1`.
-2. **No enclosure / housing:** there is currently **no case or enclosure** designed for either a DIY build or a finished product, and the board has no mounting holes yet.
-3. **Difficult hand-soldering:** `0402` passives, `VQFN-20` (`0.4 mm` pitch), and `HDC2080` (`S-PWSON-N6`) are well suited for reflow/SMT assembly but hard to hand-solder for beginners.
-4. **LED voltage vs `CR2032`:** blue/green LED channels typically need `Vf ≈ 2.8-3.2 V`, while a `CR2032` sags toward `2.4-2.6 V` under load; verify brightness before fabrication.
-5. **Logic compatibility:** the earlier `ESP32-C3` concept in `V2_ARCHITECTURE.md` uses the same math header (`acclimation_logic.h`), which still needs to be ported into firmware for `ATtiny1616` + `HDC2080`.
+**What still needs work:**
+1. **Routing & cleanup (first-time KiCad layout):** This is my first PCB design, so the layout is rough and still unrouted (`0` tracks, `35` unconnected pads). I still need to add a `GND` pour and thermal vias under `U2`'s exposed pad, clean up `3` silkscreen overlaps (`R3`/`R4`), clear `11` ERC errors (`9` unused `U2` pins + `2` missing `PWR_FLAG`), and add silkscreen labels for `TP1-3`/`TH1`/`D1`.
+2. **No enclosure yet:** I have not designed a case or housing for either a DIY build or a finished unit, and the board does not have mounting holes yet.
+3. **Assembly:** Using `0402` passives, `VQFN-20` (`0.4 mm` pitch), and `HDC2080` (`S-PWSON-N6`) makes it compact for SMT/reflow assembly, though harder to hand-solder than larger packages.
+4. **LED voltage on `CR2032`:** Blue and green LED channels typically need `Vf ≈ 2.8-3.2 V`, while a `CR2032` drops toward `2.4-2.6 V` under load, so I need to check brightness before ordering boards.
+5. **Firmware port:** The math in `acclimation_logic.h` was drafted alongside the earlier `ESP32-C3` notes in `V2_ARCHITECTURE.md`, so I still need to port it into firmware for `ATtiny1616` + `HDC2080`.
