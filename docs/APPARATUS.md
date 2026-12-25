@@ -7,7 +7,7 @@ Complete list of instruments, sensors, microcontrollers, and wiring used across 
 | Instrument | Role | Key Specs | Case / Bag |
 |---|---|---|---|
 | [**Flight NUS350 DC Soprano Ukulele**](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/) | Pilot instrument (`ukulele_01_partial_cycle`, `ukulele_02_closed_cycle`, `ukulele_03_open_shock_cycle`) | Soprano (12 frets to body / 17 total), laminate African Sapele top/back/sides (arched back), Okoume neck, Walnut fretboard & bridge, Bone nut/saddle | Included padded gig bag |
-| *Full-size acoustic guitar* | *Planned comparison test* | *TBD* | *TBD* |
+| [**Parkwood W81E-WBAG-BKS**](https://guitarhouse.by/parkwood-w81e-wbag-bks-elektroakusticheskaya-gitara-chernaya-s-chekhlom) | Full-size guitar (`guitar_01_closed_cycle`) | 41" dreadnought electro-acoustic, Spruce top, Mahogany back & sides, Rosewood fretboard, ABS binding, `CE302T` preamp, Black Satin finish | Original padded gig bag (similar to ukulele bag, slightly thinner main fabric) |
 
 ## 2. Measurement Rigs
 
@@ -42,3 +42,4 @@ Editable Fritzing project file for both rigs: [`GuitarAcclimator.fzz`](../assets
 | `ukulele_01_partial_cycle` | `~26.4 min` | Flight NUS350 DC | Outside case | Outdoor dip to `0.6 °C`, incomplete cycle |
 | `ukulele_02_closed_cycle` | `~133.0 min` (`~2.2 h`) | Flight NUS350 DC | Outside case | Outdoor median `~2.9 °C` -> room `~20.6 °C / 43.7% RH` |
 | `ukulele_03_open_shock_cycle` | `~71.1 min` (`~1.2 h`) | Flight NUS350 DC | Inside case (`~54 min`), then exposed on opening (`~12 min`) | Cold closed case -> opened immediately into warm room |
+| `guitar_01_closed_cycle` | `~155.9 min` (`~2.6 h`) | Parkwood W81E-WBAG-BKS | Outside case | Balcony `~12.0 °C` -> room `22.3 -> 22.9 °C / 37.3% RH` (no condensation risk; open-shock run planned next) |

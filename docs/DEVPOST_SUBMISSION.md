@@ -47,9 +47,9 @@ Bring an acoustic guitar inside from winter air (`~3 °C`) into a heated room (`
 - Sealed cold cases maintain steady absolute humidity (`3.59-3.73 g/m³`) and stay `>= +7.68 °C` above dew point; condensation risk happens *at the moment of premature opening* (`RH 67.5% -> 83.3%` in ~90 s, `+1.12 °C` min dew margin).
 
 ### What's Next
+- Run the **open-shock test on the Parkwood W81E-WBAG-BKS** full-size guitar (the `~156 min` closed-case cycle is already in `data/guitar_01_closed_cycle.csv`: `τ_cool = 30.33 min`, `τ_warm = 25.19 min` free / `31.41 min` offset-adj., `+0.49 °C/min`).
 - Finish routing and ERC/DRC cleanup on the first-draft **KiCad PCB** (`ATtiny1616-M` + `HDC2080` + `CR2032` + `JST-SH` NTC + `1210` RGB LED; currently unrouted, first-time PCB layout).
 - Design a **housing/enclosure** (currently none exists for either a DIY build or a finished product) and add PCB mounting holes.
-- Run **Friday's full-size acoustic guitar test** to compare a full dreadnought/orchestra body's `τ_closed`, `τ_open`, and peak `dT/dt` against the ukulele pilot.
 
 ---
 
@@ -59,6 +59,6 @@ Before finalizing the **GenHacks Devpost** submission (and updating the repo aft
 
 - [ ] **Finish KiCad PCB Routing & Cleanup:** Route the `35` unconnected pads, add `GND` pour + thermal vias, fix `R3`/`R4` silkscreen & `11` ERC errors, add `TP1-3` labels and mounting holes (first-time KiCad design; currently an unrouted draft).
 - [ ] **Enclosure / Case Design:** No enclosure or housing currently exists for either a DIY build or a finished product.
-- [ ] **Friday's Full-Size Acoustic Guitar Dataset:** Run the same closed-cooling -> closed-warming -> open-shock test on a full-size acoustic guitar and populate the `Ukulele vs Guitar` comparison table in `README.md`.
+- [ ] **Open-Shock Full-Size Guitar Test:** Run the open-immediately run on the Parkwood W81E-WBAG-BKS to finish the last two rows of the `Ukulele vs Guitar` table (`τ_open` and peak open `dT/dt`).
 - [ ] **Physical Build Photos & Demo Video:** Real photos of the breadboard / prototype mounted in a case (plus a short Devpost demo video up to 3 min showing the live readout and experimental results).
 - [ ] **Devpost Submission Form Fields:** Author handle, hackathon track/category selection, cover thumbnail image, and final public Devpost project URL.

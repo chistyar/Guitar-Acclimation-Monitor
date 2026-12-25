@@ -42,7 +42,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 | **Wood Sensor** | `10k NTC` (`B = 3950`, `9,850 Ω` div.) | `10k NTC` (`GPIO4`, `9,850 Ω` div.; pilot CSVs logged with `10,000 Ω`, `~0.3 °C` shift) | `10k NTC` (non-adhesive felt/silicone mount) |
 | **Air / RH Sensor** | `DHT11` | `DHT11` | `SHT30` / `SHT40` (I2C) |
 | **Indicator / Log** | CSV / XLSX | Onboard LED (`GPIO8`) + `LittleFS` + lab Wi-Fi | `3x WS2812B` LEDs (no Wi-Fi) |
-| **Instrument** | Bench air (room & windowsill) | [Flight NUS350 DC Soprano Ukulele](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/)<br>Full-size acoustic guitar (planned) | --- |
+| **Instrument** | Bench air (room & windowsill) | [Flight NUS350 DC Soprano Ukulele](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/)<br>[Parkwood W81E-WBAG-BKS](https://guitarhouse.by/parkwood-w81e-wbag-bks-elektroakusticheskaya-gitara-chernaya-s-chekhlom) (dreadnought) | --- |
 
 > **Full details, diagrams & Fritzing source:** [`APPARATUS.md`](docs/APPARATUS.md) · [`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md) · [`GuitarAcclimator.fzz`](assets/GuitarAcclimator.fzz)
 
@@ -103,17 +103,24 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 
 ---
 
-## 5. Stage 3: Full-Size Guitar Test (Planned)
+## 5. Stage 3: Full-Size Acoustic Guitar (`guitar_01_closed_cycle.csv`)
 
-All Stage 2 data above comes from a **laminate soprano ukulele**. A full-size acoustic guitar test is planned next (larger wood mass and air volume should yield slower `τ` values).
+**Instrument:** [**Parkwood W81E-WBAG-BKS**](https://guitarhouse.by/parkwood-w81e-wbag-bks-elektroakusticheskaya-gitara-chernaya-s-chekhlom) (41" dreadnought electro-acoustic, Spruce top, Mahogany back/sides, Rosewood fretboard, Black Satin finish, `CE302T` preamp; original padded gig bag, similar to the ukulele bag with slightly thinner main fabric).  
+**Dataset (`1 Hz`):** `guitar_01_closed_cycle.csv` (`9,347` rows, `~156 min`: indoor baseline `~15 min` -> closed balcony cooling `~65 min` down to `13.37 °C` at `~12.0 °C` outside -> closed room warming `~76 min` in `22.3 -> 22.9 °C / 37.3% RH`; logged with `R_FIXED = 10,000 Ω`, `DHT11` valid `95.1%`).
 
-| Metric | Ukulele Pilot (`Flight NUS350 DC`) | Full-Size Acoustic Guitar (Planned) |
+| Metric | Ukulele Pilot (`Flight NUS350 DC`) | Full-Size Guitar (`Parkwood W81E-WBAG-BKS`) |
 |---|---|---|
-| **Closed Cooling `τ_cool`** | `20.00 min` | *TBD* |
-| **Closed Warming `τ_closed`** | `23.82 min` | *TBD* |
-| **Open Shock `τ_open`** | `3.49 min` (`6.8×` faster) | *TBD* |
-| **Peak Body Rate (`Closed` vs. `Open`)** | `+0.57` vs. `+4.95 °C/min` (`8.7×`) | *TBD* |
-| **Time to `|ΔT| <= 2.0 °C` (`Closed` vs. `Open`)** | `57.9 min` vs. `11.0 min` (`5.3×`)* | *TBD* |
+| **Closed Cooling `τ_cool`** | `20.00 min` | **`30.33 min`** (`1.5×` slower) |
+| **Closed Warming `τ_closed`** | `23.82 min` | **`25.19 min`** free / **`31.41 min`** offset-adj. |
+| **Peak Body Rate (`Closed`)** | `+0.57 °C/min` | **`+0.49 °C/min`** |
+| **Time to `|ΔT| <= 2.0 °C` (`Closed`)** | `57.9 min`* | **`53.7 min`** raw (`37.1 min` offset-adj.) |
+| **Open Shock `τ_open`** | `3.49 min` (`6.8×` faster) | *Pending next test* |
+| **Peak Body Rate (`Open`)** | `+4.95 °C/min` (`8.7×` harsher) | *Pending next test* |
+
+![Fig. 6: Full-Size Guitar Closed-Case Cycle vs Ukulele](charts/fig6_guitar_closed_vs_ukulele.png)  
+*Fig. 6. Top: full `~156 min` closed-case cycle on the Parkwood W81E-WBAG-BKS. Bottom: normalized closed-case warming overlay against the Flight NUS350 DC ukulele.*
+
+> **Important caveats on this run:** Because balcony air was `~12.0 °C` and room dew point was `5.9-7.6 °C`, minimum dew margin stayed **`+6.16 °C`** (no condensation risk; this run measures thermal inertia `τ`, not condensation). In the normalized overlay, the guitar's thinner gig-bag fabric warmed slightly faster in the first `~10 min`, while both instruments converged near **`~70 min` for `90%` recovery**. Indoor baseline offset (`NTC - DHT11`) was **`-0.58 °C`**. Exact metrics: [`guitar_metrics.json`](analysis/guitar_metrics.json).
 
 ---
 
@@ -179,9 +186,9 @@ Guitar-Acclimation-Monitor/
 ├── Thermistor vs DHT11 test/          # Stage 1 calibration experiment (RPi 5 + ADS7830)
 ├── assets/                            # Breadboard diagrams, GuitarAcclimator.fzz, PCB preview
 ├── hardware/kicad/                    # First-draft v2 KiCad project (.kicad_pro/.sch/.pcb, BOM CSV)
-├── data/                              # Stage 2 clean ukulele CSVs + schema
-├── analysis/                          # analyze_and_plot.py, metrics_summary.json
-├── charts/                            # 5 publication-grade 260-DPI PNG figures
+├── data/                              # Clean ukulele & guitar CSVs + schema
+├── analysis/                          # analyze_and_plot.py, metrics_summary.json, guitar_metrics.json
+├── charts/                            # 6 publication-grade 260-DPI PNG figures
 ├── firmware/
 │   ├── esp32_wifi_logger/             # Sanitized Wi-Fi lab logger (placeholders)
 │   ├── esp32_logger/                  # Sanitized local LittleFS logger
@@ -200,6 +207,6 @@ Full Devpost copy is ready in [`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.
 
 - [ ] **Finish KiCad PCB routing & cleanup:** route the `35` remaining nets, add `GND` pour + thermal vias, fix `R3`/`R4` silkscreen & `11` ERC flags, add `TP1-3` labels and mounting holes (first-ever KiCad design, currently an unrouted draft).
 - [ ] **Design an enclosure / housing:** currently no case exists for either a DIY build or a finished product.
-- [ ] **Friday's full-size acoustic guitar dataset** to complete the Stage 3 `Ukulele vs. Guitar` table.
+- [ ] **Open-shock test on the full-size guitar** (`τ_open` & peak open `dT/dt`) to finish the remaining two rows of Stage 3.
 - [ ] **Real prototype photos & short demo video** (up to 3 min) for the Devpost gallery.
 - [ ] **Devpost form fields** (author handle, track/category, cover image, live URL).

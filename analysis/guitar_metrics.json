@@ -1,0 +1,51 @@
+{
+  "dataset": "guitar_01_closed_cycle.csv",
+  "instrument": "Parkwood W81E-WBAG-BKS (Dreadnought, Spruce top, Mahogany back/sides, padded gig bag)",
+  "r_fixed_ohm_logged": 10000,
+  "r_fixed_ohm_measured": 9850,
+  "rows": 9347,
+  "total_duration_min": 155.93,
+  "dht11_valid_pct": 95.08,
+  "indoor_baseline": {
+    "ntc_median_c": 21.92,
+    "dht_median_c": 22.5,
+    "rh_median_pct": 34.1,
+    "dew_point_c": 5.9,
+    "ntc_minus_dht_offset_c": -0.58
+  },
+  "closed_cooling": {
+    "start_elapsed_s": 879,
+    "duration_min": 64.85,
+    "body_start_c": 21.95,
+    "body_min_c": 13.37,
+    "air_end_median_c": 12.0,
+    "rh_end_median_pct": 47.6,
+    "tau_min": 30.33,
+    "t_env_fit_c": 12.75,
+    "rmse_c": 0.147
+  },
+  "closed_warming": {
+    "start_elapsed_s": 4770,
+    "duration_min": 76.43,
+    "body_start_c": 13.78,
+    "body_end_c": 21.46,
+    "room_air_end_c": 22.9,
+    "room_rh_start_pct": 54.4,
+    "room_rh_peak_pct": 55.7,
+    "room_rh_end_pct": 37.3,
+    "room_dew_point_end_c": 7.56,
+    "min_dew_margin_c": 6.16,
+    "tau_free_min": 25.19,
+    "t_env_free_c": 21.72,
+    "rmse_free_c": 0.11,
+    "tau_offset_adj_min": 31.41,
+    "t_env_offset_adj_c": 22.32,
+    "rmse_offset_adj_c": 0.173,
+    "peak_body_rate_c_per_min": 0.49,
+    "peak_body_rate_at_min": 0.0,
+    "time_to_abs_dt_2c_min_raw": 53.7,
+    "time_to_abs_dt_1_5c_min_raw": 72.27,
+    "time_to_abs_dt_2c_min_offset_removed": 37.13,
+    "time_to_abs_dt_1_0c_min_offset_removed": 69.92
+  }
+}
