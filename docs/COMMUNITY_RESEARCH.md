@@ -28,7 +28,7 @@ The thread surfaced both **healthy skepticism** about finish checking and **wide
 
 ### Misconception 2: *"Leaving a cold guitar trapped inside a closed case will cause condensation inside the case."*
 - **What my Inside-Case Control Test (`~54 min`) proved:**
-  - When I sealed the DHT11 *inside* the cold closed case, **absolute humidity stayed steady at `3.59–3.73 g/m³`** across a **`14 min`** steady window.
+  - When I sealed the DHT11 *inside* the cold closed case, **absolute humidity stayed steady at `3.59-3.73 g/m³`** across a **`14 min`** steady window.
   - As the trapped air cooled, relative humidity rose naturally (`34.7% -> 67.0%`), but **no condensation risk occurred inside the sealed case** (`min dew-point margin = +7.68 °C`, `T_wood > T_dew` throughout), because the wood retained warmth and lagged the cooling air by up to **`+6.34 °C`** (`15.14 °C` wood vs `8.8 °C` air after `~9 min`).
   - **Condensation risk spikes when you open a cold case into warm, humid indoor air** - not when you keep it closed.
 
@@ -42,4 +42,4 @@ The thread surfaced both **healthy skepticism** about finish checking and **wide
 | *"How long to wait / cracking the case / room temp heuristics"* | `BarbersBasement`, `Gavtoon`, `rogue_jackalope` | Closed warming `τ = 23.82 min`, `57.9 min` to `|ΔT| <= 2.0 °C` (vs. `11.0 min` open, `5.3×`*); `-10.28 °C` body lag after 9 min indoors | Fixed rules of thumb fail across case types & sizes; measure `T_wood`, `T_room`, and `T_dew` directly |
 | *"Closed cold case traps moisture"* | General fear | Inside-case absolute humidity steady `3.59-3.73 g/m³`, min dew margin `+7.68 °C` (**no condensation risk inside**) | Keep the case **closed** until LED turns **GREEN** (`T_wood > T_dew + 2 °C` and `|ΔT| <= 2 °C`) |
 
-*\*With the `~0.8 °C` Stage 1 sensor offset subtracted, closed warming ends at `|ΔT| = 2.14 °C` after `70.7 min`. Pilot CSVs were logged with `R_FIXED = 10,000 Ω`; firmware now uses measured `9,850 Ω` (`~0.3 °C` difference). Findings apply to this laminate ukulele in a padded gig bag.*
+*\*With the `~0.8 °C` Stage 1 sensor offset subtracted, closed warming ends at `|ΔT| = 2.14 °C` after `70.7 min`. Pilot and guitar CSVs were logged with `R_FIXED = 10,000 Ω`; firmware now uses measured `9,850 Ω` (`~0.3 °C` difference). Stage 3 full-size dreadnought guitar runs (`guitar_01_closed_cycle`, `guitar_02_open_shock_cycle`) corroborated slow closed-case warming (`53.7 min` raw to `|ΔT| <= 2.0 °C`) and `3.7×` `τ` / `3.9×` peak-rate severity on early opening.*

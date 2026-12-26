@@ -10,11 +10,11 @@
 
 | Component | Pilot (v1 Lab Testbench) | Target v2 Device | Purpose |
 |---|---|---|---|
-| Microcontroller | ESP32-C3 SuperMini | ESP32-C3 SuperMini (deep sleep) | 12-bit ADC, sensor read, status logic |
-| Wood Contact Sensor | 10k NTC Thermistor (`B = 3950`) | 10k NTC Thermistor (`B = 3950`) | Fast, smooth acoustic body temperature |
-| Voltage Divider Resistor | 9,850 Ω measured (nominal 10 kΩ) | 10 kΩ (1% metal film) | Half-bridge divider for NTC on `GPIO4` |
-| Ambient Air / RH Sensor | DHT11 + 10 kΩ pull-up on `GPIO6` | SHT30 / SHT40 (I2C) or upgraded external sensor | Room temperature & RH for dew-point math |
-| Visual Status Output | Common-cathode RGB LED *(burned out)* + onboard `GPIO8` LED | 3× WS2812B addressable LEDs | Red / Yellow / Green + humidity status |
+| Microcontroller | ESP32-C3 SuperMini | `ATtiny1616-M` KiCad PCB draft (earlier concept: `ESP32-C3` deep sleep) | Sensor read, dew-point math, status logic |
+| Wood Contact Sensor | 10k NTC Thermistor (`B = 3950`) | 10k NTC Thermistor (`B = 3950`, `JST-SH` connector) | Fast, smooth acoustic body temperature |
+| Voltage Divider Resistor | 9,850 Ω measured (nominal 10 kΩ) | 10 kΩ (`PA1`-gated in PCB draft; `GPIO4` in `ESP32-C3` concept) | Half-bridge divider for NTC |
+| Ambient Air / RH Sensor | DHT11 + 10 kΩ pull-up on `GPIO6` | `HDC2080` (`I2C` in PCB draft; `SHT30` / `SHT40` alt.) | Room temperature & RH for dew-point math |
+| Visual Status Output | Common-cathode RGB LED *(burned out)* + onboard `GPIO8` LED | `1210` RGB LED (`D1` in PCB draft; `3× WS2812B` in `ESP32-C3` concept) | Red / Yellow / Green + humidity status |
 
 ---
 
@@ -59,7 +59,7 @@ The ESP32-C3 SuperMini prototype moved sampling onto a compact microcontroller w
 
 ## 3. Thermistor Mounting (Nitrocellulose-Safe)
 
-Nitrocellulose lacquer on vintage and high-end acoustic guitars reacts with tape, vinyl, rubberized foam, and most glues, so I would not stick the thermistor directly to the wood. Instead, the mount should uses a soft felt or silicone sleeve wrapped in cotton/microfiber that rests gently against the body or neck block without adhesives contact. Heat conducts through thin felt/silicone in a few seconds while keeping the finish isolated.
+Nitrocellulose lacquer on vintage and high-end acoustic guitars reacts with tape, vinyl, rubberized foam, and most glues, so I would not stick the thermistor directly to the wood. Instead, the mount should use a soft felt or silicone sleeve wrapped in cotton/microfiber that rests gently against the body or neck block without adhesive contact. Heat conducts through thin felt/silicone in a few seconds while keeping the finish isolated.
 
 ---
 
@@ -85,7 +85,7 @@ I put together an initial `57.5 × 30.0 mm` KiCad project in [`Guitar case.kicad
 - **Power saving:** I wired the NTC divider (`R1` + `TH1`) to `PA1` instead of `+3V`, so the MCU only powers the thermistor during a measurement instead of draining the `CR2032` continuously.
 
 **What still needs work:**
-1. **Routing & cleanup (first-time KiCad layout):** This is my first PCB design, so the layout is rough and still unrouted (`0` tracks, `35` unconnected pads). I still need to add a `GND` pour and thermal vias under `U2`'s exposed pad, clean up `3` silkscreen overlaps (`R3`/`R4`), clear `11` ERC errors (`9` unused `U2` pins + `2` missing `PWR_FLAG`), and add silkscreen labels for `TP1-3`/`TH1`/`D1`.
+1. **Routing & cleanup (first-time KiCad layout):** This is my first PCB design, so the layout is rough and still unrouted (`0` tracks, `35` unrouted connections across `14` nets). I still need to add a `GND` pour and thermal vias under `U2`'s exposed pad, clean up `3` silkscreen overlaps (`R3`/`R4`), clear `11` ERC errors (`9` unused `U2` pins + `2` missing `PWR_FLAG`), and add silkscreen labels for `TP1-3`/`TH1`/`D1`.
 2. **No enclosure yet:** I have not designed a case or housing for either a DIY build or a finished unit, and the board does not have mounting holes yet.
 3. **Assembly:** Using `0402` passives, `VQFN-20` (`0.4 mm` pitch), and `HDC2080` (`S-PWSON-N6`) makes it compact for SMT/reflow assembly, though harder to hand-solder than larger packages.
 4. **LED voltage on `CR2032`:** Blue and green LED channels typically need `Vf ≈ 2.8-3.2 V`, while a `CR2032` drops toward `2.4-2.6 V` under load, so I need to check brightness before ordering boards.

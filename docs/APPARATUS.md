@@ -1,6 +1,6 @@
 # Apparatus & Experimental Setup
 
-Complete list of instruments, sensors, microcontrollers, and wiring used across the calibration baseline and ukulele pilot tests.
+Complete list of instruments, sensors, microcontrollers, and wiring used across the calibration baseline, ukulele pilot, and full-size guitar tests.
 
 ## 1. Instruments Tested
 
@@ -19,7 +19,7 @@ Complete list of instruments, sensors, microcontrollers, and wiring used across 
 
 ![Raspberry Pi 5 + ADS7830 + DHT11 Calibration Breadboard](../assets/breadboard_rpi_ads7830_dht11.jpg)
 
-### Stage 2: Ukulele Pilot Testbench (`data/ukulele_*.csv`)
+### Stage 2 & 3: Pilot Testbench (`data/ukulele_*.csv` & `data/guitar_*.csv`)
 - **MCU:** `ESP32-C3 SuperMini` (`4 MB` flash, onboard `12-bit` ADC with `analogReadMilliVolts()` calibration, `WiFi.setTxPower(WIFI_POWER_8_5dBm)` for stable RF link)
 - **Wood Contact Sensor:** 10k NTC thermistor (`R0 = 10,000 Ω`, `B = 3950 K`) on `GPIO4` (`ADC1`) with measured **`9,850 Ω`** divider (`32x` oversampling per reading; pilot CSVs were logged with `10,000 Ω` nominal, a `~0.3 °C` calibration shift; firmware updated afterwards)
 - **Ambient / Inside-Case Sensor:** `DHT11` on `GPIO6` with `10 kΩ` pull-up to `3.3 V`
@@ -33,7 +33,7 @@ Editable Fritzing project file for both rigs: [`GuitarAcclimator.fzz`](../assets
 ## 3. Target v2 Device
 - **Concept (earlier doc spec):** `ESP32-C3 SuperMini` (deep sleep), `10k NTC` (`B = 3950 K`), `SHT30`/`SHT40`, `3x WS2812B` LEDs, direct LiPo/LiFePO4 battery, reference logic in [`acclimation_logic.h`](../firmware/v2_indicator_reference/acclimation_logic.h).
 - **Current KiCad PCB draft (unrouted first attempt):** [`Guitar case.kicad_pcb`](../hardware/kicad/Guitar%20case.kicad_pcb) (`57.5 × 30.0 mm`) switches to ultra-low-power **`ATtiny1616-M`** (`VQFN-20`), **`HDC2080`** (`I2C` temp/RH), **`CR2032`**, `JST-SH` NTC connector (`PA1`-gated), `1210` RGB LED (`D1`), and `TP1-3` (`UPDI`).
-- **Missing / limitations:** routing is not finished (`35` unconnected pads), layout is a first-time KiCad draft (not optimized or fab-ready), and **no enclosure or case** exists yet (neither DIY nor finished), with no mounting holes.
+- **Missing / limitations:** routing is not finished (`35` unrouted connections across `14` nets), layout is a first-time KiCad draft (not optimized or fab-ready), and **no enclosure or case** exists yet (neither DIY nor finished), with no mounting holes.
 
 ## 4. Test Conditions Summary
 

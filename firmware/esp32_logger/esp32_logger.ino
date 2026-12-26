@@ -250,7 +250,7 @@ void setup() {
   if (fsOk) startNewLogFile();
 
   delay(800);
-  Serial.println("ESP32-C3 OFFLINE LOGGER READY");
+  Serial.println("ESP32-C3 LOCAL LOGGER READY");
   printStatus();
   lastSampleMs = millis() - SAMPLE_INTERVAL_MS;
 }

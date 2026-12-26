@@ -6,3 +6,4 @@ venv/
 .DS_Store
 Thumbs.db
 dashboard/data.csv
+*.kicad_prl

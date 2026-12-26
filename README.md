@@ -15,7 +15,7 @@ Replaces cold-weather waiting guesswork with direct wood temperature, thermal gr
 | **[`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md)** | Exact pinouts, BOM, and breadboard diagrams |
 | **[`GuitarAcclimator.fzz`](assets/GuitarAcclimator.fzz)** | Editable Fritzing project file (both breadboard layouts) |
 | **[`Thermistor vs DHT11 test`](Thermistor%20vs%20DHT11%20test/)** | Stage 1 calibration experiment (RPi 5 + `Thermistor with ADS7830` vs `DHT11`, CSV/XLSX) |
-| **[`README.md`](data/README.md)** | Stage 2 cleaned datasets (`ukulele_01_partial_cycle`, `ukulele_02_closed_cycle`, `ukulele_03_open_shock_cycle`) |
+| **[`README.md`](data/README.md)** | Stage 2 ukulele (`ukulele_01` to `ukulele_03`) & Stage 3 guitar (`guitar_01`, `guitar_02`) cleaned datasets |
 | **[`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)** | Community discussion (7.8K views, 37 comments) vs. data |
 | **[`Guitar case.kicad_pcb`](hardware/kicad/Guitar%20case.kicad_pcb)** | First-draft v2 KiCad PCB (`ATtiny1616-M` + `HDC2080` + `CR2032`, unrouted) |
 | **[`V2_ARCHITECTURE.md`](docs/V2_ARCHITECTURE.md)** | Target v2 deep-sleep design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
@@ -36,12 +36,12 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 
 ## 2. Apparatus Summary
 
-| Component | Stage 1 (Calibration) | Stage 2 (Pilot Testbench) | Target v2 (Product design) |
+| Component | Stage 1 (Calibration) | Stage 2 & 3 (Pilot Testbench) | Target v2 (Product design) |
 |---|---|---|---|
-| **Host / MCU** | Raspberry Pi 5 + `ADS7830` | `ESP32-C3 SuperMini` (`12-bit` ADC) | `?` |
-| **Wood Sensor** | `10k NTC` (`B = 3950`, `9,850 Ω` div.) | `10k NTC` (`GPIO4`, `9,850 Ω` div.; pilot CSVs logged with `10,000 Ω`, `~0.3 °C` shift) | `10k NTC` (non-adhesive felt/silicone mount) |
-| **Air / RH Sensor** | `DHT11` | `DHT11` | `SHT30` / `SHT40` (I2C) |
-| **Indicator / Log** | CSV / XLSX | Onboard LED (`GPIO8`) + `LittleFS` + lab Wi-Fi | `3x WS2812B` LEDs (no Wi-Fi) |
+| **Host / MCU** | Raspberry Pi 5 + `ADS7830` | `ESP32-C3 SuperMini` (`12-bit` ADC) | `ATtiny1616-M` (KiCad PCB draft; earlier concept: `ESP32-C3` deep sleep) |
+| **Wood Sensor** | `10k NTC` (`B = 3950`, `9,850 Ω` div.) | `10k NTC` (`GPIO4`, `9,850 Ω` div.; pilot & guitar CSVs logged with `10,000 Ω`, `~0.3 °C` shift) | `10k NTC` (non-adhesive felt/silicone mount, `PA1`-gated divider) |
+| **Air / RH Sensor** | `DHT11` | `DHT11` | `HDC2080` (`I2C`) in PCB draft (`SHT30` / `SHT40` alt.) |
+| **Indicator / Log** | CSV / XLSX | Onboard LED (`GPIO8`) + `LittleFS` + lab Wi-Fi | `1210` RGB LED in PCB draft (or `3x WS2812B` in `ESP32-C3` concept; no Wi-Fi) |
 | **Instrument** | Bench air (room & windowsill) | [Flight NUS350 DC Soprano Ukulele](https://flightmusic.com/product/flight-nus350-dc-soprano-ukulele/)<br>[Parkwood W81E-WBAG-BKS](https://guitarhouse.by/parkwood-w81e-wbag-bks-elektroakusticheskaya-gitara-chernaya-s-chekhlom) (dreadnought) | --- |
 
 > **Full details, diagrams & Fritzing source:** [`APPARATUS.md`](docs/APPARATUS.md) · [`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md) · [`GuitarAcclimator.fzz`](assets/GuitarAcclimator.fzz)
@@ -82,7 +82,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 | **3. Inside Control** (`open_shock_cycle`) | `~54 min` | `19.4 -> 6.2 °C` | - | - | `41.9% -> 67.0%` | `67.0%` | Sealed cold case: `+7.68 °C` dew margin |
 | **4. Open Shock** (`open_shock_cycle`) | `~12 min` | `5.9 -> 21.1 °C` | **`3.5 min`** | **`+5.0 °C/min`** | `67.8% -> 41.6%` | **`83.3%`** | **`8.7×` harsher**; `+1.12 °C` dew margin (risk) |
 
-> **Main comparison:** Opening early is **`6.8×` faster by `τ`** (`23.8 -> 3.5 min`), **`5.3×` faster to `|ΔT| <= 2.0 °C`** (`11.0 min` vs. `57.9 min`, accounting for warmer room air `23.0 °C` vs. `20.6 °C`), and **`8.7×` harsher** (`+0.6 -> +5.0 °C/min`). Inside the sealed cold case, absolute humidity held steady at **`3.59-3.73 g/m³`** (dew margin `>= +7.68 °C`), whereas opening dropped the margin to **`+1.12 °C`** (**condensation risk** inside the `+2.0 °C` alert zone, not confirmed liquid droplets) and spiked local RH **`67.5% -> 83.3%`** in `~90 s`. Exact values are in [`metrics_summary.json`](analysis/metrics_summary.json).  
+> **Main comparison:** Opening early is **`6.8×` faster by `τ`** (`23.8 -> 3.5 min`), **`5.3×` faster to `|ΔT| <= 2.0 °C`** (`11.0 min` vs. `57.9 min`, accounting for warmer room air `23.0 °C` vs. `20.6 °C`), and **`8.7×` harsher** (`+0.6 -> +5.0 °C/min`). Inside the sealed cold case, absolute humidity held steady at **`3.59-3.73 g/m³`** (dew margin `>= +7.68 °C`), whereas opening dropped the margin to **`+1.12 °C`** (**condensation risk** inside the `+2.0 °C` alert zone, not confirmed liquid droplets) and spiked local RH **`67.5% -> 83.3%`** in `~90 s`. Exact phase fit metrics are in [`metrics_summary.json`](analysis/metrics_summary.json); `|ΔT| <= 2.0 °C` crossings and dew margins are computed from the pilot CSVs.  
 > *Calibration sensitivity: subtracting the `~0.8 °C` Stage 1 offset from the NTC reading leaves `|ΔT| = 2.14 °C` at the end of the `70.7 min` closed-warming record (would not hit `GREEN` yet).*
 
 ### Experimental Figures
@@ -137,6 +137,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 | *"Open when the case feels warm"* (`rogue_jackalope`) | After `~9 min` indoors, air was `19.17 °C` while wood was `8.90 °C` (`-10.28 °C` lag) | **Not supported in this pilot** |
 | *"Cold closed cases cause condensation / poly never checks"* (`speakingseriously`) | Inside closed case: steady `3.59-3.73 g/m³` (`+7.68 °C` margin). Opening dropped margin to **`+1.12 °C`** (condensation risk) and spiked RH **`67.5% -> 83.3%`** | **Nuanced** (risk spikes on early opening) |
 
+> **Stage 3 guitar corroboration:** Full-size dreadnought tests (`guitar_01_closed_cycle.csv`, `guitar_02_open_shock_cycle.csv`) confirmed the same directional physics even on a milder `~8.5 °C` step (`3.7×` faster `τ`, `3.9×` harsher peak heating rate, and `2.0×` slower bare-body warming once uncased).  
 > **Full community analysis:** [`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)
 
 ---
@@ -166,7 +167,7 @@ Target v2 device uses **reference decision logic only** in [`acclimation_logic.h
 *Unrouted draft (`57.5 × 30.0 mm`, [`Guitar case.kicad_pcb`](hardware/kicad/Guitar%20case.kicad_pcb), [`Guitar case.kicad_sch`](hardware/kicad/Guitar%20case.kicad_sch), [`Guitar case.csv`](hardware/kicad/Guitar%20case.csv)): `ATtiny1616-M` (`VQFN-20`), `HDC2080` (`I2C` temp/RH), `CR2032` holder, `JST-SH` 2-pin NTC connector (`PA1`-gated divider to save battery), `1210` common-cathode RGB LED (`D1`), and `TP1-3` (`UPDI`).*
 
 **Honest limitations (v2 PCB draft):**
-- **First-ever KiCad / PCB design (not production-ready):** unrouted (`0` tracks, `35` unconnected pads), `3` silkscreen overlap warnings (`R3`/`R4`), `11` ERC errors to clear (`9` unused MCU pins + `2` `PWR_FLAG`), no `GND` copper pour or thermal vias under `U2`, and no silkscreen labels on `TP1-3`/`TH1`/`D1`.
+- **First-ever KiCad / PCB design (not production-ready):** unrouted (`0` tracks, `35` unrouted connections across `14` nets), `3` silkscreen overlap warnings (`R3`/`R4`), `11` ERC errors to clear (`9` unused MCU pins + `2` `PWR_FLAG`), no `GND` copper pour or thermal vias under `U2`, and no silkscreen labels on `TP1-3`/`TH1`/`D1`.
 - **No enclosure or case yet:** there is currently **no housing/enclosure** designed for either a DIY build or a finished product, and the board has no mounting holes yet.
 - **Assembly & electrical caveats:** `0402` passives, `VQFN-20` (`0.4 mm` pitch), and `HDC2080` (`S-PWSON-N6`) require reflow/hot air rather than basic hand-soldering. Verify green/blue LED forward voltage (`Vf`) against `CR2032` voltage sag under load (`~2.4-2.6 V`).
 - **Doc/code sync:** [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) still carries comments for the earlier `ESP32-C3` concept, though its C math is portable to `ATtiny1616` + `HDC2080`.
@@ -177,7 +178,7 @@ Target v2 device uses **reference decision logic only** in [`acclimation_logic.h
 
 ```bash
 pip install -r analysis/requirements.txt
-python analysis/analyze_and_plot.py   # recompute metrics & regenerate all 5 charts
+python analysis/analyze_and_plot.py   # recompute Stage 1-2 metrics & regenerate charts 01-05 (Stage 3 guitar_metrics.json and fig6-fig7 are pre-generated)
 python tests/verify_repo.py           # privacy, schema, metrics, assets & doc checks
 ```
 
@@ -210,7 +211,15 @@ Guitar-Acclimation-Monitor/
 Full Devpost copy is ready in [`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md).
 
 - [x] **Full-size guitar dataset (closed + open shock)** (`guitar_01_closed_cycle.csv`, `guitar_02_open_shock_cycle.csv`).
-- [ ] **Finish KiCad PCB routing & cleanup:** route the `35` remaining nets, add `GND` pour + thermal vias, fix `R3`/`R4` silkscreen & `11` ERC flags, add `TP1-3` labels and mounting holes (first-ever KiCad design, currently an unrouted draft).
+- [ ] **Finish KiCad PCB routing & cleanup:** route the `35` unrouted connections across `14` nets, add `GND` pour + thermal vias, fix `R3`/`R4` silkscreen & `11` ERC flags, add `TP1-3` labels and mounting holes (first-ever KiCad design, currently an unrouted draft).
 - [ ] **Real prototype photos & short demo video** (up to 3 min) for the Devpost gallery.
 - [ ] **Design an enclosure / housing:** currently no case exists for either a DIY build or a finished product.
 - [ ] **Devpost form fields** (author handle, track/category, cover image, live URL).
+
+---
+
+## 10. AI Tools Disclosure
+
+For transparency in this solo project, I used AI assistants during development:
+- **Antigravity / Gemini models:** coding, writing and editing repository/submission texts, video editing and production, and data analysis.
+- **Claude models:** repository and submission review, and finding/brainstorming the project idea.

@@ -20,7 +20,7 @@ alerts = []
 
 settings = {
     "diff_threshold": 15.0,
-    "offline_timeout": 45.0,
+    "disconnect_timeout": 45.0,
 }
 
 state = {
@@ -95,12 +95,12 @@ def watchdog_loop():
         with lock:
             if state["connected"] and state["last_seen_ts"] is not None:
                 elapsed = time.time() - state["last_seen_ts"]
-                if elapsed > settings["offline_timeout"]:
+                if elapsed > settings["disconnect_timeout"]:
                     state["connected"] = False
                     add_alert(
                         "disconnect",
                         "ESP32 disconnected",
-                        f"No data received for {int(elapsed)} s (threshold {int(settings['offline_timeout'])} s).",
+                        f"No data received for {int(elapsed)} s (threshold {int(settings['disconnect_timeout'])} s).",
                     )
 
 
@@ -302,8 +302,8 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 if "diff_threshold" in payload:
                     settings["diff_threshold"] = max(0.5, float(payload["diff_threshold"]))
-                if "offline_timeout" in payload:
-                    settings["offline_timeout"] = max(10.0, float(payload["offline_timeout"]))
+                if "disconnect_timeout" in payload:
+                    settings["disconnect_timeout"] = max(10.0, float(payload["disconnect_timeout"]))
                 res = dict(settings)
             self._send_json(200, {"ok": True, "settings": res})
         elif path == "/api/clear":

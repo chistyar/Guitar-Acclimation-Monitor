@@ -1,9 +1,9 @@
 /*
  * Guitar Acclimation Monitor - v2 Device Reference Logic (Header Only)
  *
- * Pure decision and sensor-math reference for the ESP32-C3 device.
- * Hardware mapping: GPIO4 (10k NTC B=3950 + 10k divider), GPIO6 (room temp/RH),
- * and 3x WS2812B status LEDs.
+ * Pure decision and sensor-math reference originally drafted for the ESP32-C3
+ * v2 concept (GPIO4 10k NTC B=3950 + 10k divider, GPIO6 room temp/RH, 3x WS2812B
+ * LEDs) and directly portable to the ATtiny1616-M + HDC2080 KiCad PCB draft.
  *
  * Formula origins:
  * - Thermistor temperature: standard Steinhart-Hart B-parameter equation.

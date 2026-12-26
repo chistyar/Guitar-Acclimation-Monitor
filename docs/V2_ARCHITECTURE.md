@@ -45,7 +45,7 @@ Moving from the v1 continuous lab logger to the v2 device architecture solves tw
        │      ├── Guard 5: RH_room < 35% or RH_room > 65%    -> YELLOW (REASON_HUMIDITY_BAND)
        │      └── Otherwise                                  -> GREEN (REASON_SAFE)
        │
-       ├──► Drive 3× WS2812B LEDs for brief viewing window (e.g., 5–10 s)
+       ├──► Drive 3× WS2812B LEDs for brief viewing window (e.g., 5-10 s)
        │
        └──► Enter Deep Sleep
 ```
@@ -81,7 +81,18 @@ Before any dew-point or delta calculation runs, `evaluateAcclimation()` checks:
 | **RED** *(Do Not Open)* | `REASON_CONDENSATION_RISK` | `T_wood - T_dew <= 2.0 °C` | Wood is at or near room dew point; opening invites moisture condensation |
 | **RED** *(Do Not Open)* | `REASON_THERMAL_SHOCK` | `|T_room - T_wood| > 5.0 °C` | Opening now causes rapid surface warming/expansion gradient |
 | **YELLOW** *(Wait / Caution)* | `REASON_MODERATE_DELTA` | `2.0 °C < |T_room - T_wood| <= 5.0 °C` | Above dew point, but instrument is still acclimating |
-| **YELLOW** *(Humidity Advisory)* | `REASON_HUMIDITY_BAND` | `RH_room < 35%` or `RH_room > 65%` | Thermal delta is safe (`<= 2.0 °C`), but room humidity is outside safe acoustic range (`40–55%` ideal) |
+| **YELLOW** *(Humidity Advisory)* | `REASON_HUMIDITY_BAND` | `RH_room < 35%` or `RH_room > 65%` | Thermal delta is safe (`<= 2.0 °C`), but room humidity is outside safe acoustic range (`40-55%` ideal) |
 | **GREEN** *(Safe to Open)* | `REASON_SAFE` | `|T_room - T_wood| <= 2.0 °C` AND `T_wood > T_dew + 2.0 °C` AND `35% <= RH_room <= 65%` | Instrument is thermally equilibrated and safe to uncase |
 
-*(See `firmware/v2_indicator_reference/acclimation_logic.h` for the exact C/C++ reference implementation.)*
+*(See [`acclimation_logic.h`](../firmware/v2_indicator_reference/acclimation_logic.h) for the exact C/C++ reference implementation.)*
+
+---
+
+## 5. Current KiCad PCB Draft Mapping (`ATtiny1616-M` + `HDC2080`)
+
+The initial `ESP32-C3` + `SHT30`/`SHT40` + `3× WS2812B` architecture above remains a valid breadboard-friendly option, while the first-draft unrouted KiCad PCB ([`Guitar case.kicad_pcb`](../hardware/kicad/Guitar%20case.kicad_pcb), `57.5 × 30.0 mm`) targets lower standby power on a `CR2032` coin cell:
+- **MCU:** `ATtiny1616-M` (`VQFN-20`), programmed via `TP1-3` (`PA0` UPDI, `+3V`, `GND`).
+- **Wood NTC:** `10 kΩ` NTC via `TH1` (`JST-SH`) + `10 kΩ` divider `R1` + `0.1 µF` filter `C3`, read on `PA2` ADC and power-gated by `PA1` so the divider draws zero current in sleep.
+- **Air / RH:** `HDC2080` (`I2C` on `PB0`/`PB1` with `10 kΩ` pull-ups `R5`/`R6` and interrupt `PA4`).
+- **Indicator:** `1210` common-cathode RGB LED (`D1`) driven through `220 Ω` resistors (`R2-R4`) on `PB3-PB5`.
+- **Portability:** All dew-point and threshold functions in `acclimation_logic.h` are pure C math and port directly to `ATtiny1616` + `HDC2080`.
