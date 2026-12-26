@@ -297,7 +297,6 @@ def check_docs_and_structure():
         "docs/HARDWARE_AND_WIRING.md",
         "docs/V2_ARCHITECTURE.md",
         "docs/COMMUNITY_RESEARCH.md",
-        "docs/DEVPOST_SUBMISSION.md",
         "Thermistor vs DHT11 test/README.md",
     ]
     texts = {}
@@ -358,7 +357,7 @@ def check_docs_and_structure():
     ):
         assert token in data_readme, f"data/README.md missing '{token}'"
 
-    for ai_doc in ("README.md", "docs/DEVPOST_SUBMISSION.md"):
+    for ai_doc in ("README.md",):
         doc_l = texts[ai_doc]
         for kw in ("antigravity", "gemini", "claude", "coding", "data analysis", "video", "review"):
             assert kw in doc_l, f"{ai_doc} missing AI-tools disclosure keyword '{kw}'"
@@ -368,8 +367,6 @@ def check_docs_and_structure():
         ("Stage 3 guitar datasets", ("guitar_01_closed_cycle", "guitar_02_open_shock_cycle")),
         ("BOM documentation", ("bill of materials", "bom")),
         ("Reddit research", ("1ymfx9d", "reddit")),
-        ("Devpost summary", ("devpost",)),
-        ("remaining user checklist", ("checklist", "remaining")),
         ("Thermistor vs DHT11 test explanation", ("thermistor vs dht11 test",)),
         ("hardware caveats", ("wifi_power_8_5dbm", "ws2812b", "deep sleep", "nitro")),
         ("KiCad v2 PCB draft", ("attiny1616", "hdc2080")),

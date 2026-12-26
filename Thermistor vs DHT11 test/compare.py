@@ -127,7 +127,7 @@ def main():
     csv_path = OUT_DIR / "thermistor_vs_dht11.csv"
     xlsx_path = OUT_DIR / "thermistor_vs_dht11.xlsx"
 
-    print(f"{'№':>4} | {'Терм (°C)':>9} | {'DHT11 (°C)':>10} | {'Разница':>8} | {'Влажн.':>7}")
+    print(f"{'#':>4} | {'NTC (°C)':>9} | {'DHT11 (°C)':>10} | {'Diff':>8} | {'RH':>7}")
     print("-" * 52)
 
     t0 = time.monotonic()
@@ -185,7 +185,7 @@ def main():
     if th_vals and dh_vals:
         avg_th = sum(th_vals) / len(th_vals)
         avg_dh = sum(dh_vals) / len(dh_vals)
-        print(f"{'Ср.':>4} | {avg_th:9.2f} | {avg_dh:10.2f} | {avg_th - avg_dh:+6.2f}°C | ({len(dh_vals)}/{len(th_vals)} ok)")
+        print(f"{'Avg':>4} | {avg_th:9.2f} | {avg_dh:10.2f} | {avg_th - avg_dh:+6.2f}°C | ({len(dh_vals)}/{len(th_vals)} ok)")
     print(f"Saved: {xlsx_path}")
 
 

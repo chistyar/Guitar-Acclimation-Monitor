@@ -19,7 +19,6 @@ Replaces cold-weather waiting guesswork with direct wood temperature, thermal gr
 | **[`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)** | Community discussion (7.8K views, 37 comments) vs. data |
 | **[`Guitar case.kicad_pcb`](hardware/kicad/Guitar%20case.kicad_pcb)** | First-draft v2 KiCad PCB (`ATtiny1616-M` + `HDC2080` + `CR2032`, unrouted) |
 | **[`V2_ARCHITECTURE.md`](docs/V2_ARCHITECTURE.md)** | Target v2 deep-sleep design + [`acclimation_logic.h`](firmware/v2_indicator_reference/acclimation_logic.h) |
-| **[`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md)** | Ready-to-paste GenHacks Devpost write-up & checklist |
 
 ---
 
@@ -198,7 +197,7 @@ Guitar-Acclimation-Monitor/
 │   ├── esp32_logger/                  # Sanitized local LittleFS logger
 │   └── v2_indicator_reference/        # v2 reference logic (acclimation_logic.h)
 ├── dashboard/                         # Optional lab testbench server & UI
-├── docs/                              # APPARATUS, HARDWARE, V2, COMMUNITY, DEVPOST
+├── docs/                              # APPARATUS, HARDWARE, V2, COMMUNITY
 └── tests/                             # verify_repo.py automated checks
 ```
 </details>
