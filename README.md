@@ -78,7 +78,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 | Phase | Duration | Body (`T`) | `τ` | Peak Rate | Air RH (Start -> End) | Peak RH | Finding |
 |---|---:|---:|---:|---:|---:|---:|---|
 | **1. Closed Cooling** (`closed_cycle`) | `~59 min` | `22.8 -> 6.1 °C` | `20.0 min` | - | `36.8% -> 91.5%` | `91.5%` | Wood drops below `7.8 °C` dew point |
-| **2. Closed Warming** (`closed_cycle`) | `~57 min` | `6.1 -> 18.5 °C` | `23.8 min` | `+0.6 °C/min` | `91.5% -> 43.6%` | `91.6%` | Gentle buffer; `57.9 min` to `|ΔT| <= 2.0 °C`* |
+| **2. Closed Warming** (`closed_cycle`) | `~57 min` | `6.1 -> 18.5 °C` | `23.8 min` | `+0.6 °C/min` | `91.5% -> 43.6%` | `91.6%` | Gentle buffer; `57.9 min` to <code>&#124;ΔT&#124; &lt;= 2.0 °C</code>* |
 | **3. Inside Control** (`open_shock_cycle`) | `~54 min` | `19.4 -> 6.2 °C` | - | - | `41.9% -> 67.0%` | `67.0%` | Sealed cold case: `+7.68 °C` dew margin |
 | **4. Open Shock** (`open_shock_cycle`) | `~12 min` | `5.9 -> 21.1 °C` | **`3.5 min`** | **`+5.0 °C/min`** | `67.8% -> 41.6%` | **`83.3%`** | **`8.7×` harsher**; `+1.12 °C` dew margin (risk) |
 
@@ -116,7 +116,7 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 | **Closed Warming `τ_closed`** | `23.82 min` | **`25.19 min`** free / **`31.41 min`** offset-adj. |
 | **Open Shock `τ_open`** | `3.49 min` (`6.8×` faster) | **`6.87 min`** free (`3.7×` faster; **`2.0×` slower** than bare ukulele) |
 | **Peak Body Rate (`Closed` vs. `Open`)** | `+0.57` vs. `+4.95 °C/min` (`8.7×`) | **`+0.49` vs. `+1.89 °C/min` (`3.9×`)** |
-| **Time to `|ΔT| <= 2.0 °C` (`Closed` vs. `Open`)** | `57.9 min` vs. `11.0 min` (`5.3×`)* | **`53.7 min` vs. `22.7 min` (`2.4×` raw)** / **`37.1` vs. `12.7 min` (`2.9×` offset-adj.)** |
+| **Time to <code>&#124;ΔT&#124; &lt;= 2.0 °C</code> (`Closed` vs. `Open`)** | `57.9 min` vs. `11.0 min` (`5.3×`)* | **`53.7 min` vs. `22.7 min` (`2.4×` raw)** / **`37.1` vs. `12.7 min` (`2.9×` offset-adj.)** |
 
 ![Fig. 6: Full-Size Guitar Closed-Case Cycle vs Ukulele](charts/fig6_guitar_closed_vs_ukulele.png)  
 *Fig. 6. Top: full `~156 min` closed-case cycle on the Parkwood W81E-WBAG-BKS. Bottom: normalized closed-case warming overlay against the Flight NUS350 DC ukulele.*
@@ -130,14 +130,13 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 
 ## 6. Conclusions: Community Claims vs. Measured Data
 
-| Community Claim | Measured Result (Ukulele Pilot) | Verdict |
-|---|---|---|
-| *"Cases provide no thermal protection"* (`BarbersBasement`) | Closed case cut peak heating rate **`8.7×`** and raised `τ` **`6.8×`** | **Not supported in this pilot** |
-| *"Temp equalizes in a few / 20 minutes"* (`Gavtoon`, `TheTurtleCub`) | Reached `|ΔT| <= 2.0 °C` in **`57.9 min`** (closed), not 20 min | **Not supported in this pilot** |
-| *"Open when the case feels warm"* (`rogue_jackalope`) | After `~9 min` indoors, air was `19.17 °C` while wood was `8.90 °C` (`-10.28 °C` lag) | **Not supported in this pilot** |
-| *"Cold closed cases cause condensation / poly never checks"* (`speakingseriously`) | Inside closed case: steady `3.59-3.73 g/m³` (`+7.68 °C` margin). Opening dropped margin to **`+1.12 °C`** (condensation risk) and spiked RH **`67.5% -> 83.3%`** | **Nuanced** (risk spikes on early opening) |
+| Community Claim | Ukulele Pilot (`Flight NUS350 DC`) | Full-Size Guitar (`Parkwood W81E`) | Verdict |
+|---|---|---|---|
+| *"Cases provide no thermal protection"* (`BarbersBasement`) | Closed bag cut peak heating rate **`8.7×`** and raised `τ` **`6.8×`** | Closed bag cut peak heating rate **`3.9×`** (`+0.49` vs. `+1.89 °C/min`) and raised `τ` **`3.7×`** | **Not supported** |
+| *"Temp equalizes in a few / 20 minutes"* (`Gavtoon`, `TheTurtleCub`) | Closed: **`57.9 min`** to <code>&#124;ΔT&#124; &lt;= 2.0 °C</code> | Closed: **`53.7 min`** raw (`37.1 min` offset-adj.) to <code>&#124;ΔT&#124; &lt;= 2.0 °C</code>; `~70 min` for `90%` recovery | **Not supported** |
+| *"Open when the case feels warm"* (`rogue_jackalope`) | After `~9 min` indoors: air `19.17 °C`, wood `8.90 °C` (**`-10.28 °C` lag**) | After `~9 min` indoors: air `21.31 °C`, wood `16.51 °C` (**`-4.81 °C` lag** on `~8.5 °C` step) | **Not supported** |
+| *"Cold closed cases cause condensation / poly never checks"* (`speakingseriously`) | Inside closed case: steady `3.59-3.73 g/m³` (`+7.68 °C` margin). Opening dropped margin to **`+1.12 °C`** (risk) and spiked RH **`67.5% -> 83.3%`** | Mild balcony runs (`~12 °C`): dew margin stayed **`+6.16 °C` (closed) / `+6.95 °C` (open)** (condensation not tested) | **Nuanced** (risk spikes on early opening) |
 
-> **Stage 3 guitar corroboration:** Full-size dreadnought tests (`guitar_01_closed_cycle.csv`, `guitar_02_open_shock_cycle.csv`) confirmed the same directional physics even on a milder `~8.5 °C` step (`3.7×` faster `τ`, `3.9×` harsher peak heating rate, and `2.0×` slower bare-body warming once uncased).  
 > **Full community analysis:** [`COMMUNITY_RESEARCH.md`](docs/COMMUNITY_RESEARCH.md)
 
 ---
@@ -148,9 +147,9 @@ Target v2 device uses **reference decision logic only** in [`acclimation_logic.h
 
 | LED | Condition | Meaning |
 |---|---|---|
-| **RED** | `T_wood <= T_dew + 2.0 °C` OR `|ΔT| > 5.0 °C` OR sensor fault | Condensation/shock risk or fail-safe error |
-| **YELLOW** | `2.0 °C < |ΔT| <= 5.0 °C` OR room RH outside `35-65%` | Still acclimating or humidity advisory |
-| **GREEN** | `|ΔT| <= 2.0 °C`, `T_wood > T_dew + 2.0 °C`, RH `35-65%` | Safe to open |
+| **RED** | `T_wood <= T_dew + 2.0 °C` OR <code>&#124;ΔT&#124; &gt; 5.0 °C</code> OR sensor fault | Condensation/shock risk or fail-safe error |
+| **YELLOW** | <code>2.0 °C &lt; &#124;ΔT&#124; &lt;= 5.0 °C</code> OR room RH outside `35-65%` | Still acclimating or humidity advisory |
+| **GREEN** | <code>&#124;ΔT&#124; &lt;= 2.0 °C</code>, `T_wood > T_dew + 2.0 °C`, RH `35-65%` | Safe to open |
 
 **Key hardware lessons from prototyping** (details in [`HARDWARE_AND_WIRING.md`](docs/HARDWARE_AND_WIRING.md)):
 - `3.3 V` LDO short during early breadboarding; **burned-out RGB LED** -> pivot to `3x WS2812B` in v2.
@@ -206,19 +205,7 @@ Guitar-Acclimation-Monitor/
 
 ---
 
-## 9. Remaining Items (Checklist)
-
-Full Devpost copy is ready in [`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md).
-
-- [x] **Full-size guitar dataset (closed + open shock)** (`guitar_01_closed_cycle.csv`, `guitar_02_open_shock_cycle.csv`).
-- [ ] **Finish KiCad PCB routing & cleanup:** route the `35` unrouted connections across `14` nets, add `GND` pour + thermal vias, fix `R3`/`R4` silkscreen & `11` ERC flags, add `TP1-3` labels and mounting holes (first-ever KiCad design, currently an unrouted draft).
-- [ ] **Real prototype photos & short demo video** (up to 3 min) for the Devpost gallery.
-- [ ] **Design an enclosure / housing:** currently no case exists for either a DIY build or a finished product.
-- [ ] **Devpost form fields** (author handle, track/category, cover image, live URL).
-
----
-
-## 10. AI Tools Disclosure
+## 9. AI Tools Disclosure
 
 For transparency in this solo project, I used AI assistants during development:
 - **Antigravity / Gemini models:** coding, writing and editing repository/submission texts, video editing and production, and data analysis.

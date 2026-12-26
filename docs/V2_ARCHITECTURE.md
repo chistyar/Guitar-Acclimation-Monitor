@@ -79,10 +79,10 @@ Before any dew-point or delta calculation runs, `evaluateAcclimation()` checks:
 |---|---|---|---|
 | **RED** *(Fail-Safe)* | `REASON_SENSOR_ERROR` | `NaN`, non-finite, or `RH <= 0%` / `RH > 100%` | Sensor fault or disconnected lead - do not assume safe |
 | **RED** *(Do Not Open)* | `REASON_CONDENSATION_RISK` | `T_wood - T_dew <= 2.0 °C` | Wood is at or near room dew point; opening invites moisture condensation |
-| **RED** *(Do Not Open)* | `REASON_THERMAL_SHOCK` | `|T_room - T_wood| > 5.0 °C` | Opening now causes rapid surface warming/expansion gradient |
-| **YELLOW** *(Wait / Caution)* | `REASON_MODERATE_DELTA` | `2.0 °C < |T_room - T_wood| <= 5.0 °C` | Above dew point, but instrument is still acclimating |
+| **RED** *(Do Not Open)* | `REASON_THERMAL_SHOCK` | <code>&#124;T_room - T_wood&#124; &gt; 5.0 °C</code> | Opening now causes rapid surface warming/expansion gradient |
+| **YELLOW** *(Wait / Caution)* | `REASON_MODERATE_DELTA` | <code>2.0 °C &lt; &#124;T_room - T_wood&#124; &lt;= 5.0 °C</code> | Above dew point, but instrument is still acclimating |
 | **YELLOW** *(Humidity Advisory)* | `REASON_HUMIDITY_BAND` | `RH_room < 35%` or `RH_room > 65%` | Thermal delta is safe (`<= 2.0 °C`), but room humidity is outside safe acoustic range (`40-55%` ideal) |
-| **GREEN** *(Safe to Open)* | `REASON_SAFE` | `|T_room - T_wood| <= 2.0 °C` AND `T_wood > T_dew + 2.0 °C` AND `35% <= RH_room <= 65%` | Instrument is thermally equilibrated and safe to uncase |
+| **GREEN** *(Safe to Open)* | `REASON_SAFE` | <code>&#124;T_room - T_wood&#124; &lt;= 2.0 °C</code> AND `T_wood > T_dew + 2.0 °C` AND `35% <= RH_room <= 65%` | Instrument is thermally equilibrated and safe to uncase |
 
 *(See [`acclimation_logic.h`](../firmware/v2_indicator_reference/acclimation_logic.h) for the exact C/C++ reference implementation.)*
 

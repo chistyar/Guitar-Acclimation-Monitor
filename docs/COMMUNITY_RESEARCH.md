@@ -34,12 +34,12 @@ The thread surfaced both **healthy skepticism** about finish checking and **wide
 
 ---
 
-## 3. Summary Table: Community Claim vs `ukulele_02_closed_cycle` / `ukulele_03_open_shock_cycle` Evidence
+## 3. Summary Table: Community Claim vs. Measured Evidence
 
-| Community Theme | Representative Users | Pilot Measurement | Design Implication |
-|---|---|---|---|
-| *"Waiting is overrated / poly doesn't check"* | `speakingseriously`, `TheTurtleCub` | Open shock: `+4.95 °C/min` body (`8.7×` harsher), `+7.00 °C/min` air, `RH 67.5% -> 83.3%` in ~90s, `+1.12 °C` dew margin (risk) | Bare interior wood & joints still experience rapid moisture/thermal shock; real-time `dT`/dew-point feedback removes guesswork |
-| *"How long to wait / cracking the case / room temp heuristics"* | `BarbersBasement`, `Gavtoon`, `rogue_jackalope` | Closed warming `τ = 23.82 min`, `57.9 min` to `|ΔT| <= 2.0 °C` (vs. `11.0 min` open, `5.3×`*); `-10.28 °C` body lag after 9 min indoors | Fixed rules of thumb fail across case types & sizes; measure `T_wood`, `T_room`, and `T_dew` directly |
-| *"Closed cold case traps moisture"* | General fear | Inside-case absolute humidity steady `3.59-3.73 g/m³`, min dew margin `+7.68 °C` (**no condensation risk inside**) | Keep the case **closed** until LED turns **GREEN** (`T_wood > T_dew + 2 °C` and `|ΔT| <= 2 °C`) |
+| Community Theme | Representative Users | Ukulele Pilot (`Flight NUS350 DC`) | Full-Size Guitar (`Parkwood W81E`) | Design Implication |
+|---|---|---|---|---|
+| *"Waiting is overrated / poly doesn't check"* | `speakingseriously`, `TheTurtleCub` | Open shock: `+4.95 °C/min` (`8.7×` harsher), `+7.00 °C/min` air, `RH 67.5% -> 83.3%`, `+1.12 °C` dew margin (risk) | Open shock (`~8.5 °C` step): `+1.89 °C/min` (`3.9×` harsher), `τ_open = 6.87 min` (`3.7×` faster; `2.0×` slower bare body) | Bare interior wood & joints still face rapid moisture/thermal shock; real-time `dT`/dew-point feedback removes guesswork |
+| *"How long to wait / cracking the case / room temp heuristics"* | `BarbersBasement`, `Gavtoon`, `rogue_jackalope` | Closed `τ = 23.82 min`, `57.9 min` to <code>&#124;ΔT&#124; &lt;= 2.0 °C</code> (vs. `11.0 min` open, `5.3×`*); `-10.28 °C` lag after `~9 min` | Closed `τ = 25.19 min` free (`31.41 min` adj.), `53.7 min` raw (`37.1 min` adj.) to <code>&#124;ΔT&#124; &lt;= 2.0 °C</code>; `-4.81 °C` lag after `~9 min` | Fixed rules fail across case fabrics & sizes; measure `T_wood`, `T_room`, and `T_dew` directly |
+| *"Closed cold case traps moisture"* | General fear | Inside-case abs. humidity steady `3.59-3.73 g/m³`, min dew margin `+7.68 °C` (**no condensation risk inside**) | Mild balcony tests (`~12 °C`): dew margin stayed `+6.16 °C` (closed) / `+6.95 °C` (open); condensation not tested | Keep the case **closed** until LED turns **GREEN** (`T_wood > T_dew + 2 °C` and <code>&#124;ΔT&#124; &lt;= 2 °C</code>) |
 
-*\*With the `~0.8 °C` Stage 1 sensor offset subtracted, closed warming ends at `|ΔT| = 2.14 °C` after `70.7 min`. Pilot and guitar CSVs were logged with `R_FIXED = 10,000 Ω`; firmware now uses measured `9,850 Ω` (`~0.3 °C` difference). Stage 3 full-size dreadnought guitar runs (`guitar_01_closed_cycle`, `guitar_02_open_shock_cycle`) corroborated slow closed-case warming (`53.7 min` raw to `|ΔT| <= 2.0 °C`) and `3.7×` `τ` / `3.9×` peak-rate severity on early opening.*
+*\*With the `~0.8 °C` Stage 1 sensor offset subtracted, closed warming on the ukulele ends at `|ΔT| = 2.14 °C` after `70.7 min`. Pilot and guitar CSVs were logged with `R_FIXED = 10,000 Ω`; firmware now uses measured `9,850 Ω` (`~0.3 °C` difference).*
