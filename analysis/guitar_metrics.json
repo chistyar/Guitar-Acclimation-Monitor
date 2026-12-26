@@ -47,5 +47,56 @@
     "time_to_abs_dt_1_5c_min_raw": 72.27,
     "time_to_abs_dt_2c_min_offset_removed": 37.13,
     "time_to_abs_dt_1_0c_min_offset_removed": 69.92
+  },
+  "open_shock_run": {
+    "dataset": "guitar_02_open_shock_cycle.csv",
+    "rows": 6126,
+    "total_duration_min": 103.93,
+    "dht11_valid_pct": 95.36,
+    "indoor_baseline": {
+      "ntc_median_c": 22.34,
+      "dht_median_c": 22.9,
+      "rh_median_pct": 38.6,
+      "ntc_minus_dht_offset_c": -0.56
+    },
+    "closed_cooling": {
+      "start_elapsed_s": 1060,
+      "duration_min": 53.43,
+      "body_start_c": 22.3,
+      "body_min_c": 14.23,
+      "tau_min": 27.99,
+      "rmse_c": 0.113
+    },
+    "open_warming": {
+      "start_elapsed_s": 4266,
+      "duration_min": 32.83,
+      "body_start_c": 14.23,
+      "body_end_c": 21.81,
+      "room_air_end_c": 23.4,
+      "room_rh_start_pct": 58.2,
+      "room_rh_peak_pct": 62.5,
+      "room_rh_end_pct": 39.9,
+      "room_dew_point_end_c": 9.0,
+      "min_dew_margin_c": 6.95,
+      "tau_free_min": 6.87,
+      "t_env_free_c": 21.76,
+      "rmse_free_c": 0.159,
+      "tau_offset_adj_min": 12.85,
+      "t_env_offset_adj_c": 22.84,
+      "rmse_offset_adj_c": 0.387,
+      "peak_body_rate_c_per_min": 1.89,
+      "peak_body_rate_at_min": 0.0,
+      "time_to_abs_dt_2c_min_raw": 22.72,
+      "time_to_abs_dt_2c_min_offset_removed": 12.68
+    }
+  },
+  "comparison": {
+    "guitar_tau_speedup_free": 3.7,
+    "guitar_tau_speedup_adj": 2.4,
+    "guitar_rate_ratio_open_vs_closed": 3.9,
+    "guitar_vs_ukulele_tau_cool_ratio": 1.52,
+    "guitar_vs_ukulele_tau_open_ratio_free": 1.97,
+    "guitar_dt2_speedup_raw": 2.4,
+    "guitar_dt2_speedup_adj": 2.9
   }
 }

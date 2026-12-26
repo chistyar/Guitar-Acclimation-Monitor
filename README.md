@@ -103,24 +103,28 @@ Bringing a cold acoustic instrument into a warm room risks **condensation** and 
 
 ---
 
-## 5. Stage 3: Full-Size Acoustic Guitar (`guitar_01_closed_cycle.csv`)
+## 5. Stage 3: Full-Size Acoustic Guitar (`guitar_01_closed_cycle.csv` & `guitar_02_open_shock_cycle.csv`)
 
 **Instrument:** [**Parkwood W81E-WBAG-BKS**](https://guitarhouse.by/parkwood-w81e-wbag-bks-elektroakusticheskaya-gitara-chernaya-s-chekhlom) (41" dreadnought electro-acoustic, Spruce top, Mahogany back/sides, Rosewood fretboard, Black Satin finish, `CE302T` preamp; original padded gig bag, similar to the ukulele bag with slightly thinner main fabric).  
-**Dataset (`1 Hz`):** `guitar_01_closed_cycle.csv` (`9,347` rows, `~156 min`: indoor baseline `~15 min` -> closed balcony cooling `~65 min` down to `13.37 °C` at `~12.0 °C` outside -> closed room warming `~76 min` in `22.3 -> 22.9 °C / 37.3% RH`; logged with `R_FIXED = 10,000 Ω`, `DHT11` valid `95.1%`).
+**Datasets (`1 Hz`, `R_FIXED = 10,000 Ω`):**
+- `guitar_01_closed_cycle.csv` (`9,347` rows, `~156 min`: closed cooling `~65 min` down to `13.37 °C` -> closed room warming `~76 min` in `22.3 -> 22.9 °C / 37.3% RH`; `DHT11` valid `95.1%`).
+- `guitar_02_open_shock_cycle.csv` (`6,126` rows, `~104 min`: closed cooling `~53 min` down to `14.23 °C` -> **opened immediately** for `~33 min` in `23.4 °C / 39.9% RH`; `DHT11` valid `95.4%`).
 
 | Metric | Ukulele Pilot (`Flight NUS350 DC`) | Full-Size Guitar (`Parkwood W81E-WBAG-BKS`) |
 |---|---|---|
-| **Closed Cooling `τ_cool`** | `20.00 min` | **`30.33 min`** (`1.5×` slower) |
+| **Closed Cooling `τ_cool`** | `20.00 min` | **`30.33 min`** (run 1) / **`27.99 min`** (run 2) (`~1.4-1.5×` slower) |
 | **Closed Warming `τ_closed`** | `23.82 min` | **`25.19 min`** free / **`31.41 min`** offset-adj. |
-| **Peak Body Rate (`Closed`)** | `+0.57 °C/min` | **`+0.49 °C/min`** |
-| **Time to `|ΔT| <= 2.0 °C` (`Closed`)** | `57.9 min`* | **`53.7 min`** raw (`37.1 min` offset-adj.) |
-| **Open Shock `τ_open`** | `3.49 min` (`6.8×` faster) | *Pending next test* |
-| **Peak Body Rate (`Open`)** | `+4.95 °C/min` (`8.7×` harsher) | *Pending next test* |
+| **Open Shock `τ_open`** | `3.49 min` (`6.8×` faster) | **`6.87 min`** free (`3.7×` faster; **`2.0×` slower** than bare ukulele) |
+| **Peak Body Rate (`Closed` vs. `Open`)** | `+0.57` vs. `+4.95 °C/min` (`8.7×`) | **`+0.49` vs. `+1.89 °C/min` (`3.9×`)** |
+| **Time to `|ΔT| <= 2.0 °C` (`Closed` vs. `Open`)** | `57.9 min` vs. `11.0 min` (`5.3×`)* | **`53.7 min` vs. `22.7 min` (`2.4×` raw)** / **`37.1` vs. `12.7 min` (`2.9×` offset-adj.)** |
 
 ![Fig. 6: Full-Size Guitar Closed-Case Cycle vs Ukulele](charts/fig6_guitar_closed_vs_ukulele.png)  
 *Fig. 6. Top: full `~156 min` closed-case cycle on the Parkwood W81E-WBAG-BKS. Bottom: normalized closed-case warming overlay against the Flight NUS350 DC ukulele.*
 
-> **Important caveats on this run:** Because balcony air was `~12.0 °C` and room dew point was `5.9-7.6 °C`, minimum dew margin stayed **`+6.16 °C`** (no condensation risk; this run measures thermal inertia `τ`, not condensation). In the normalized overlay, the guitar's thinner gig-bag fabric warmed slightly faster in the first `~10 min`, while both instruments converged near **`~70 min` for `90%` recovery**. Indoor baseline offset (`NTC - DHT11`) was **`-0.58 °C`**. Exact metrics: [`guitar_metrics.json`](analysis/guitar_metrics.json).
+![Fig. 7: Full-Size Guitar Closed vs Open Shock and Comparison Bars](charts/fig7_guitar_closed_vs_open.png)  
+*Fig. 7. Top: matched `ΔT₀ ≈ 8.5 °C` warming runs on the Parkwood W81E-WBAG-BKS (closed gig bag vs. opened immediately). Bottom: `τ` and peak heating rate comparison across both instruments.*
+
+> **Key takeaways & caveats:** Once the gig bag is removed, the dreadnought body warms **`2.0×` slower** than the soprano ukulele (`τ_open = 6.87` vs. `3.49 min`), confirming its larger thermal mass, while inside the bag the Parkwood's thinner main fabric made closed warming much closer to the ukulele's (`~70 min` for `90%` recovery on both). Opening early was still **`3.7×` faster by `τ`** and **`3.9×` harsher** (`+0.49 -> +1.89 °C/min`) even on a mild `8.5 °C` step. Minimum dew margins stayed **`+6.16 °C` (closed) / `+6.95 °C` (open)**, so both balcony tests measure thermal inertia (`τ`), not condensation risk. Indoor baseline offset (`NTC - DHT11`) repeated tightly at **`-0.58 °C`** and **`-0.56 °C`**. Exact metrics: [`guitar_metrics.json`](analysis/guitar_metrics.json).
 
 ---
 
@@ -188,7 +192,7 @@ Guitar-Acclimation-Monitor/
 ├── hardware/kicad/                    # First-draft v2 KiCad project (.kicad_pro/.sch/.pcb, BOM CSV)
 ├── data/                              # Clean ukulele & guitar CSVs + schema
 ├── analysis/                          # analyze_and_plot.py, metrics_summary.json, guitar_metrics.json
-├── charts/                            # 6 publication-grade 260-DPI PNG figures
+├── charts/                            # 7 publication-grade 260-DPI PNG figures
 ├── firmware/
 │   ├── esp32_wifi_logger/             # Sanitized Wi-Fi lab logger (placeholders)
 │   ├── esp32_logger/                  # Sanitized local LittleFS logger
@@ -205,8 +209,8 @@ Guitar-Acclimation-Monitor/
 
 Full Devpost copy is ready in [`DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md).
 
+- [x] **Full-size guitar dataset (closed + open shock)** (`guitar_01_closed_cycle.csv`, `guitar_02_open_shock_cycle.csv`).
 - [ ] **Finish KiCad PCB routing & cleanup:** route the `35` remaining nets, add `GND` pour + thermal vias, fix `R3`/`R4` silkscreen & `11` ERC flags, add `TP1-3` labels and mounting holes (first-ever KiCad design, currently an unrouted draft).
-- [ ] **Design an enclosure / housing:** currently no case exists for either a DIY build or a finished product.
-- [ ] **Open-shock test on the full-size guitar** (`τ_open` & peak open `dT/dt`) to finish the remaining two rows of Stage 3.
 - [ ] **Real prototype photos & short demo video** (up to 3 min) for the Devpost gallery.
+- [ ] **Design an enclosure / housing:** currently no case exists for either a DIY build or a finished product.
 - [ ] **Devpost form fields** (author handle, track/category, cover image, live URL).
